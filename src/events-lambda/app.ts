@@ -23,7 +23,7 @@ const router = httpRouter([
   },
   {
     method: 'DELETE',
-    path: '/events/{eventId}',
+    path: '/events',
     handler: deleteEventHandler
   }
 ])
