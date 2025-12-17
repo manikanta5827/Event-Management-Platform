@@ -21,7 +21,7 @@ Resources:
         Timeout: 5
         Policies:
           - AWSLambdaBasicExecutionRole
-          - DynamoDBWritePolicy:
+          - DynamoDBCrudPolicy:
               TableName: !Ref EventManagementSingleTable
         Environment:
           Variables:

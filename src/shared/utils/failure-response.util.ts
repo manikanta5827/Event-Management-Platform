@@ -19,7 +19,10 @@ const sendErrorResponse = (err: any) => {
 
     return {
         statusCode: 500,
-        body: errorMessage,
+        body: JSON.stringify({
+            status: "failed",
+            message: errorMessage
+        }),
     };
 }
 

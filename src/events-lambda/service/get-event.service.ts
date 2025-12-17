@@ -17,13 +17,13 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         }
 
         const { eventId } = requestPayload.data;
-        const { Item } = await getEvent(eventId);
+        const { Items } = await getEvent(eventId);
 
-        if (!Item) {
+        if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "event not found" })
         }
-        logger.info(`Item :: ${Item}`);
-        return sendResponse(200, { status: "success", message: "event retrived successfully" })
+        logger.info(`Item :: ${Items}`);
+        return sendResponse(200, { status: "success", message: "event retrived successfully", event: Items[0] })
     } catch (error) {
         return sendErrorResponse(error);
     }

@@ -1,5 +1,5 @@
 import ddbClient from "../../shared/aws/dynamodb/config/ddb.client";
-import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import logger from "../../shared/utils/logger.util";
 logger.appendKeys({ serviceName: "ddb-repository" });
 
@@ -10,36 +10,34 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
 }
 
 export const createNewEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string): Promise<PutCommandOutput> => {
-    const response = await ddbClient.send(
-        new PutCommand({
-            TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-            Item: {
-                PK: `EVENTID#${eventId}`,
-                SK: `ORGANISERID#${organiserId}`,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                organiserName: organiserName,
-                eventName: `${eventName}_${getRandomInt(100, 200)}`,
-                lastNotified: null,
-                type: "EVENT",
-                status: "PUBLISHED",
-                noOfAttendees: 0
-            },
-        }),
-    );
-    return response;
+    const command = new PutCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Item: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ORGANISERID#${organiserId}`,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            organiserName: organiserName,
+            eventName: `${eventName}_${getRandomInt(100, 200)}`,
+            lastNotified: null,
+            type: "EVENT",
+            status: "PUBLISHED",
+            noOfAttendees: 0
+        },
+    })
+    return await ddbClient.send(command);
 }
 
-export const getEvent = async (eventId: string): Promise<GetCommandOutput> => {
-    const data = await ddbClient.send(
-        new GetCommand({
-            TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-            Key: {
-                PK: `EVENTID#${eventId}`
-            }
-        })
-    );
-    return data;
+export const getEvent = async (eventId: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :organiserId)',
+        ExpressionAttributeValues: {
+            ':eventId': `EVENTID#${eventId}`,
+            ':organiserId': 'ORGANISERID#'
+        }
+    })
+    return await ddbClient.send(command);
 }
 
 function getRandomInt(min: number, max: number) {
