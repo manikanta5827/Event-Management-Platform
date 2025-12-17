@@ -2,23 +2,23 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import logger from "../../shared/utils/logger.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
-import { geteEventDto } from "../dto/get-event.dto";
+import { getEventDto } from "../dto/get-event.dto";
 logger.appendKeys({ serviceName: "getEventService" });
-import { getEvent } from "../repository/ddb.repository";
+import { queryEvent } from "../repository/ddb.repository";
 import { formatResponse } from "../helper/format-response.helper";
 
 export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("get event triggered");
+        logger.info("get event handler triggered");
         let pathParameters = event.pathParameters ?? {};
 
-        const requestPayload = geteEventDto.safeParse(pathParameters);
+        const requestPayload = getEventDto.safeParse(pathParameters);
         if (!requestPayload.success) {
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
 
         const { eventId } = requestPayload.data;
-        const { Items } = await getEvent(eventId);
+        const { Items } = await queryEvent(eventId);
 
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
