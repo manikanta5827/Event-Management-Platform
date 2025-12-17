@@ -5,6 +5,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import { geteEventDto } from "../dto/get-event.dto";
 logger.appendKeys({ serviceName: "getEventService" });
 import { getEvent } from "../repository/ddb.repository";
+import { formatResponse } from "../helper/format-response.helper";
 
 export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -20,10 +21,11 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         const { Items } = await getEvent(eventId);
 
         if (!Items || Items.length == 0) {
-            return sendResponse(404, { status: "error", message: "event not found" })
+            return sendResponse(404, { status: "error", message: "Event not found" })
         }
         logger.info(`Item :: ${Items}`);
-        return sendResponse(200, { status: "success", message: "event retrived successfully", event: Items[0] })
+        let response = formatResponse(Items[0]);
+        return sendResponse(200, { status: "success", message: "Event retrived successfully", event: response })
     } catch (error) {
         return sendErrorResponse(error);
     }
