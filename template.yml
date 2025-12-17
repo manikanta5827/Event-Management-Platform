@@ -21,10 +21,13 @@ Resources:
         Timeout: 3
         Policies:
           - AWSLambdaBasicExecutionRole
-          # dynamo db write policy
+          - DynamoDBWritePolicy:
+              TableName: !Ref EventManagementSingleTable
         Environment:
           Variables:
             LOG_LEVEL: "INFO"
+            AWS_REGION: "ap-south-1"
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
         Events:
           CreateEventApi:
             Type: Api
@@ -47,3 +50,29 @@ Resources:
       Type: AWS::Serverless::Api
       Properties:
         StageName: Dev
+
+    # --- DYNAMODB TABLES
+    # EVENT MANAGEMENT SINGLE TABLE
+    EventManagementSingleTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: EventManagementSingleTable
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: PK
+            AttributeType: S
+          - AttributeName: SK
+            AttributeType: S
+        KeySchema:
+          - AttributeName: PK
+            KeyType: HASH
+          - AttributeName: SK
+            KeyType: RANGE
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+
+
+Outputs:
+  EventsApi:
+    Description: API Gateway endpoint URL for Dev stage for getting Events api
+    Value: !Sub "https://${EventsApi}.execute-api.${AWS::Region}.amazonaws.com/Dev/events"
