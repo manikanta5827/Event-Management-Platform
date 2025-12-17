@@ -26,7 +26,8 @@
   },
   "type": "module",
   "scripts": {
-    "build": "sam build && sam deploy --no-confirm-changeset"
+    "build": "sam build && sam deploy --no-confirm-changeset",
+    "delete": "aws cloudformation wait stack-delete-complete --stack-name event-management-platform"
   },
   "repository": {
     "type": "git",

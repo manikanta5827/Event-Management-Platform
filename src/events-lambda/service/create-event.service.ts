@@ -7,7 +7,7 @@ import { createEventDto } from "../dto/create-event.dto";
 import { createNewEvent } from "../repository/ddb.repository";
 import generateRandomUUID from "../helper/uuid-generator.helper";
 
-export const createEvent = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("create event triggered");
         let body = event ? JSON.parse(event.body as string) : {};

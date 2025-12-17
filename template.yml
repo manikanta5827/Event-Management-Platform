@@ -26,7 +26,6 @@ Resources:
         Environment:
           Variables:
             LOG_LEVEL: "INFO"
-            AWS_REGION: "ap-south-1"
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
         Events:
           CreateEventApi:
