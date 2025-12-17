@@ -50,7 +50,7 @@ Resources:
             Type: Api
             Properties:
               RestApiId: !Ref EventsApi
-              Path: /events/{eventId}
+              Path: /events
               Method: delete
       Metadata:
         BuildMethod: esbuild
