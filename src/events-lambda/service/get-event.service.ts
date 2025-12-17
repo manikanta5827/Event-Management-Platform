@@ -9,21 +9,21 @@ import { getEvent } from "../repository/ddb.repository";
 export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("get event triggered");
-        let body = event ? JSON.parse(event.body as string) : {};
+        let pathParameters = event.pathParameters ?? {};
 
-        const requestPayload = geteEventDto.safeParse(body);
+        const requestPayload = geteEventDto.safeParse(pathParameters);
         if (!requestPayload.success) {
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
 
-        const {eventId} = requestPayload.data;
+        const { eventId } = requestPayload.data;
         const { Item } = await getEvent(eventId);
 
-        if(!Item) {
-            return sendResponse(404, { status: "error", message: "event not found"})
+        if (!Item) {
+            return sendResponse(404, { status: "error", message: "event not found" })
         }
         logger.info(`Item :: ${Item}`);
-        return sendResponse(200 , { status: "success", message: "event retrived successfully"})
+        return sendResponse(200, { status: "success", message: "event retrived successfully" })
     } catch (error) {
         return sendErrorResponse(error);
     }
