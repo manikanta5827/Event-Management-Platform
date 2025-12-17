@@ -44,7 +44,7 @@ Resources:
             Type: Api
             Properties:
               RestApiId: !Ref EventsApi
-              Path: /events/{eventId}
+              Path: /events
               Method: put
           DeleteEventApi:
             Type: Api
