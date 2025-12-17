@@ -40,6 +40,18 @@ Resources:
               RestApiId: !Ref EventsApi
               Path: /events/{eventId}
               Method: get
+          UpdateEventApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsApi
+              Path: /events/{eventId}
+              Method: put
+          DeleteEventApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsApi
+              Path: /events/{eventId}
+              Method: delete
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
