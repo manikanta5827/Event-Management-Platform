@@ -9,9 +9,9 @@ import { getEvent } from "../repository/ddb.repository";
 export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("Delete event handler triggered");
-        let pathParameters = event.pathParameters ?? {};
+        let queryParams = event.queryStringParameters ?? {};
 
-        const requestPayload = deleteEventDto.safeParse(pathParameters);
+        const requestPayload = deleteEventDto.safeParse(queryParams);
         if (!requestPayload.success) {
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
