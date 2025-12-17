@@ -9,7 +9,7 @@ import generateRandomUUID from "../helper/uuid-generator.helper";
 
 export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("create event triggered");
+        logger.info("create event handler triggered");
         let body = event ? JSON.parse(event.body as string) : {};
         const requestPayload = createEventDto.safeParse(body);
 
