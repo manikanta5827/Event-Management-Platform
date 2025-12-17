@@ -18,7 +18,7 @@ Resources:
       Properties:
         CodeUri: ./
         Handler: src/events-lambda/app.handler
-        Timeout: 3
+        Timeout: 5
         Policies:
           - AWSLambdaBasicExecutionRole
           - DynamoDBWritePolicy:
@@ -34,6 +34,12 @@ Resources:
               RestApiId: !Ref EventsApi
               Path: /events
               Method: post
+          GetEventApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsApi
+              Path: /events/{eventId}
+              Method: get
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
