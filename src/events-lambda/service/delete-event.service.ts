@@ -4,7 +4,7 @@ import logger from "../../shared/utils/logger.util";
 logger.appendKeys({ serviceName: "deleteEventService" });
 import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
-import { getEvent } from "../repository/ddb.repository";
+import { deleteEvent, getEvent } from "../repository/ddb.repository";
 
 export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -17,8 +17,15 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
         }
 
         const { eventId, organiserId } = requestPayload.data;
-        await getEvent(eventId, organiserId);
 
+        const record = await getEvent(eventId, organiserId);
+
+        if(!record.Item) {
+            return sendResponse(404, { status: "error", message: "Event not found"});
+        }
+        
+        const response = await deleteEvent(eventId, organiserId);
+        logger.info(`${JSON.stringify(response)}`);
         return sendResponse(200, { status: "success", message: "Event deleted successfully"});
     } catch (error) {
         return sendErrorResponse(error);
