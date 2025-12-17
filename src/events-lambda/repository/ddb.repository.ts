@@ -1,5 +1,5 @@
 import ddbClient from "../../shared/aws/dynamodb/config/ddb.client";
-import { PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import logger from "../../shared/utils/logger.util";
 logger.appendKeys({ serviceName: "ddb-repository" });
 
@@ -28,13 +28,24 @@ export const createNewEvent = async (eventId: string, eventName: string, organis
     return await ddbClient.send(command);
 }
 
-export const getEvent = async (eventId: string): Promise<QueryCommandOutput> => {
+export const queryEvent = async (eventId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :organiserId)',
         ExpressionAttributeValues: {
             ':eventId': `EVENTID#${eventId}`,
             ':organiserId': 'ORGANISERID#'
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+export const getEvent = async (eventId: string, organiserId: string): Promise<GetCommandOutput> => {
+    const command = new GetCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ORGANISERID#${organiserId}`
         }
     })
     return await ddbClient.send(command);
