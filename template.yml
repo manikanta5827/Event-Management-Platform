@@ -1,2 +1,49 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
+Description: Event management platform template
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    LoggingConfig:
+      LogFormat: JSON
+
+Resources: 
+    # --- LAMBDA FUNCTIONS ---
+    # EVENTS LAMBDA
+    EventsLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/events-lambda/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          # dynamo db write policy
+        Environment:
+          Variables:
+            LOG_LEVEL: "INFO"
+        Events:
+          CreateEventApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsApi
+              Path: /events
+              Method: post
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/events-lambda/app.ts
+
+    # --- API GATEWAY ---
+    # EVENTS API GATEWAY
+    EventsApi:
+      Type: AWS::Serverless::Api
+      Properties:
+        StageName: Dev
