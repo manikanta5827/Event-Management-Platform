@@ -22,7 +22,7 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         const eventRecord = await createNewEvent(eventId, eventName, organiserId, organiserName);
         logger.info(`output :: ${eventRecord}`);
 
-        return sendResponse(200, {status: "success", message: "Event created successfully", event_id: eventId})
+        return sendResponse(201, { status: "success", message: "Event created successfully", event_id: eventId })
     } catch (error) {
         return sendErrorResponse(error);
     }
