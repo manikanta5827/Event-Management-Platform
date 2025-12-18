@@ -1,21 +1,24 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import logger from "../../shared/utils/logger.util";
-logger.appendKeys({ serviceName: "deleteEventService" });
+import baseLogger from "../../shared/utils/logger.util";
 import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
 import * as ddb from "../repository/ddb.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
+const logger = baseLogger.createChild({
+    serviceName: "deleteEventService"
+})
+
 export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("Delete event handler triggered");
 
         // validate queryParams
-        let queryParams = event.queryStringParameters ?? {};
+        let pathParameters = event.pathParameters ?? {};
 
-        const requestPayload = deleteEventDto.safeParse(queryParams);
+        const requestPayload = deleteEventDto.safeParse(pathParameters);
         if (!requestPayload.success) {
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
@@ -23,7 +26,7 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
         const { eventId } = requestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is organiser or not
         if (userType != USER_TYPE.ORGANISER) {
