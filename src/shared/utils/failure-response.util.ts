@@ -1,21 +1,12 @@
-import logger from './logger.util';
-logger.appendKeys({serviceName: "failure-response"})
-import { parse } from 'stack-trace';
-import path from "path";
+import baseLogger from './logger.util';
+
+const logger = baseLogger.createChild({
+    serviceName: "failureResponseUtil"
+})
 
 const sendErrorResponse = (err: any) => {
     const errorMessage = err instanceof Error ? err.message : "Something went wrong";
-    const stackFrames = parse(err); 
-
-    if(stackFrames[0]) {
-        let fileName = path.basename(stackFrames[0].getFileName() ?? 'fileNotfound');
-        let lineNumber = stackFrames[0].getLineNumber() ?? "LineNumberNotFound";
-        let functionName = stackFrames[0].getFunctionName() ?? "FunctionNameNotFound";
-
-        let logMessage = `[CRITICAL]: Error happened in file::${fileName} Line::${lineNumber} FunctioName::${functionName} Message::${errorMessage}`;
-
-        logger.warn(logMessage);
-    }
+    logger.warn(errorMessage);
 
     return {
         statusCode: 500,

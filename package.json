@@ -7,7 +7,6 @@
     "@middy/http-router": "^6.4.5",
     "jsonwebtoken": "^9.0.3",
     "nanoid": "^5.1.6",
-    "stack-trace": "^1.0.0-pre2",
     "zod": "^4.2.1"
   },
   "name": "event-management-platform",
@@ -21,7 +20,6 @@
     "@types/aws-lambda": "^8.10.159",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/ms": "^2.1.0",
-    "@types/stack-trace": "^0.0.33",
     "aws-lambda": "^1.0.7",
     "esbuild": "^0.27.2",
     "ts-node": "^10.9.2",

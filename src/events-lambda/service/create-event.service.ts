@@ -1,6 +1,5 @@
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import logger from "../../shared/utils/logger.util";
-logger.appendKeys({ serviceName: "createEventService" });
+import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { createEventDto } from "../dto/create-event.dto";
@@ -8,6 +7,10 @@ import * as ddb from "../repository/ddb.repository";
 import generateRandomUUID from "../helper/uuid-generator.helper";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+
+const logger = baseLogger.createChild({
+    serviceName: "createEventService"
+})
 
 export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -23,11 +26,20 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         const { eventName, placeOfVenue, timeOfVenue } = requestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId : organiserId, userName : organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is organiser or not
         if (userType != USER_TYPE.ORGANISER) {
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
+        }
+
+        // check if already event exist or not in combination of [ organiserId, eventName ]
+        // using GSI1_Table
+        const { Items } = await ddb.queryEventByEventName(organiserId, eventName);
+        logger.info(`${JSON.stringify(Items)}`);
+
+        if (Items && Items.length > 0) {
+            return sendResponse(409, { status: "error", message: "Event already exist with same event name" })
         }
 
         // generate uuid for event id

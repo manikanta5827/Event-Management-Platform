@@ -78,7 +78,7 @@ Resources:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
-              Path: /events
+              Path: /events/{eventId}
               Method: put
               Auth:
                 Authorizer: AuthTokenVerifier
@@ -86,7 +86,7 @@ Resources:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
-              Path: /events
+              Path: /events/{eventId}
               Method: delete
               Auth:
                 Authorizer: AuthTokenVerifier
@@ -166,6 +166,11 @@ Resources:
           Authorizers:
             AuthTokenVerifier:
               FunctionArn: !GetAtt AuthTokenVerifierLambda.Arn
+              Type: TOKEN
+              Identity:
+                Header: Authorization
+                ValidationExpression: ^[Bb]earer [-0-9a-zA-z\.]*$
+                ReauthorizeEvery: 0
 
     # --- DYNAMODB TABLES
     # EVENT MANAGEMENT SINGLE TABLE
@@ -181,11 +186,13 @@ Resources:
             AttributeType: S
           - AttributeName: eventStatus
             AttributeType: S
-          - AttributeName: eventName
+          - AttributeName: GSI1PK
             AttributeType: S
-          - AttributeName: dataType
+          - AttributeName: GSI1SK
             AttributeType: S
-          - AttributeName: timeOfVenue
+          - AttributeName: GSI2PK
+            AttributeType: S
+          - AttributeName: GSI2SK
             AttributeType: S
          
         KeySchema:
@@ -208,18 +215,18 @@ Resources:
           # GSI-1
           - IndexName: GSI1_Table
             KeySchema:
-              - AttributeName: SK
+              - AttributeName: GSI1PK
                 KeyType: HASH
-              - AttributeName: eventName
+              - AttributeName: GSI1SK
                 KeyType: RANGE
             Projection:
               ProjectionType: ALL
           # GSI-2
           - IndexName: GSI2_Table
             KeySchema:
-              - AttributeName: dataType
+              - AttributeName: GSI2PK
                 KeyType: HASH
-              - AttributeName: timeOfVenue
+              - AttributeName: GSI2SK
                 KeyType: RANGE
             Projection:
               ProjectionType: ALL

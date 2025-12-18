@@ -1,8 +1,11 @@
 import { APIGatewayTokenAuthorizerEvent, APIGatewayAuthorizerResult } from "aws-lambda";
 import jwt from "jsonwebtoken";
-import logger from "../shared/utils/logger.util";
-logger.appendKeys({ serviceName: "authTokenVerifier" })
+import baseLogger from "../shared/utils/logger.util";
 import { authTokenPayload } from "../shared/types/auth-token-payload.types";
+
+const logger = baseLogger.createChild({
+    serviceName: "authTokenVerifier"
+})
 
 const AUTH_SECRET = process.env.AUTH_SECRET;
 
