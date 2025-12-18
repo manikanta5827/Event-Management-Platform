@@ -1,11 +1,12 @@
 import * as z from "zod";
+import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
 export const userLoginDto = z.object({
-    userType: z.enum(["ORGANISER", "ATTENDEE"], {
+    userType: z.enum([USER_TYPE.ATTENDEE, USER_TYPE.ORGANISER], {
         error: (iss) =>
             iss.input === undefined
                 ? "userType is required"
-                : "userType should be ORGANISER / ATTENDEE",
+                : `userType should be ${USER_TYPE.ORGANISER} / ${USER_TYPE.ORGANISER}`,
     }),
     userName: z.string({
         error: (iss) =>
