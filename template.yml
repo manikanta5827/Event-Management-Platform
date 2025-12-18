@@ -78,7 +78,7 @@ Resources:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
-              Path: /events
+              Path: /events/{eventId}
               Method: put
               Auth:
                 Authorizer: AuthTokenVerifier
@@ -86,7 +86,7 @@ Resources:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
-              Path: /events
+              Path: /events/{eventId}
               Method: delete
               Auth:
                 Authorizer: AuthTokenVerifier
@@ -166,6 +166,11 @@ Resources:
           Authorizers:
             AuthTokenVerifier:
               FunctionArn: !GetAtt AuthTokenVerifierLambda.Arn
+              Type: TOKEN
+              Identity:
+                Header: Authorization
+                ValidationExpression: ^[Bb]earer [-0-9a-zA-z\.]*$
+                ReauthorizeEvery: 0
 
     # --- DYNAMODB TABLES
     # EVENT MANAGEMENT SINGLE TABLE

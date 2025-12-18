@@ -18,12 +18,12 @@ const router = httpRouter([
   },
   {
     method: 'PUT',
-    path: '/events',
+    path: '/events/{eventId}',
     handler: updateEventHandler
   },
   {
     method: 'DELETE',
-    path: '/events',
+    path: '/events/{eventId}',
     handler: deleteEventHandler
   }
 ])
