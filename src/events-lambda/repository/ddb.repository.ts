@@ -21,8 +21,8 @@ export const createNewEvent = async (eventId: string, eventName: string, organis
             organiserName: organiserName,
             eventName: `${eventName}_${getRandomInt(100, 200)}`,
             lastNotified: null,
-            type: DATA_TYPE.EVENT,
-            event_status: EVENT_STATUS.PUBLISHED,
+            dataType: DATA_TYPE.EVENT,
+            eventStatus: EVENT_STATUS.PUBLISHED,
             placeOfVenue: placeOfVenue,
             timeOfVenue: timeOfVenue
         },
