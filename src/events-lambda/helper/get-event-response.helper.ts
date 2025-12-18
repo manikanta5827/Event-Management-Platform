@@ -1,4 +1,4 @@
-import { getEventResponseType } from "../types/format-response.types"
+import { getEventResponseType } from "../types/get-event-response.types"
 
 export const formatResponse =(response: Record<string, any>): getEventResponseType =>{
     return {
