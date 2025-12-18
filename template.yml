@@ -98,6 +98,14 @@ Resources:
               Method: get
               Auth:
                 Authorizer: NONE
+          GetAllEventsByStatusApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /events
+              Method: get
+              Auth:
+                Authorizer: NONE
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
