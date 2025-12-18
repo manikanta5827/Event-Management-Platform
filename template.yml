@@ -90,6 +90,14 @@ Resources:
               Method: delete
               Auth:
                 Authorizer: AuthTokenVerifier
+          GetAllEventsOfOrganizerApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /organizers/{orgId}/events
+              Method: get
+              Auth:
+                Authorizer: NONE
       Metadata:
         BuildMethod: esbuild
         BuildProperties:

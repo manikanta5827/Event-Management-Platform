@@ -4,7 +4,7 @@ import { createNewEventHandler } from './service/create-event.service';
 import { getEventHandler } from './service/get-event.service';
 import { updateEventHandler } from './service/update-event.service';
 import { deleteEventHandler } from './service/delete-event.service';
-
+import { getAllEventsHandler } from './service/get-all-events.service';
 
 const router = httpRouter([
   {
@@ -25,6 +25,11 @@ const router = httpRouter([
     method: 'DELETE',
     path: '/events/{eventId}',
     handler: deleteEventHandler
+  },
+  {
+    method: 'GET',
+    path: '/organizers/{orgId}/events',
+    handler: getAllEventsHandler
   }
 ])
 
