@@ -13,7 +13,7 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
 
-export const createNewEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
+export const createEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Item: {
@@ -124,6 +124,18 @@ export const deleteEvent = async (eventId: string, organiserId: string): Promise
         Key: {
             PK: `EVENTID#${eventId}`,
             SK: `ORGANISERID#${organiserId}`
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+export const queryEventsByOrgId = async (organiserId: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        IndexName: 'GSI1_Table',
+        KeyConditionExpression: 'GSI1PK = :organiserId',
+        ExpressionAttributeValues: {
+            ':organiserId': `ORGANISERID#${organiserId}`
         }
     })
     return await ddbClient.send(command);
