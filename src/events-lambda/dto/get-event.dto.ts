@@ -4,7 +4,7 @@ export const getEventDto = z.object({
     eventId: z.string({
         error: (iss) =>
             iss.input === undefined
-                ? "eventId is required."
-                : "eventId should be a string.",
+                ? "eventId is required"
+                : "eventId should be a string",
     })
 });
