@@ -46,7 +46,7 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         const eventId = generateRandomUUID();
 
         // create event
-        const eventRecord = await ddb.createNewEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue);
+        const eventRecord = await ddb.createEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue);
         logger.info(`${eventRecord}`);
 
         return sendResponse(201, { status: "success", message: "Event created successfully", event_id: eventId })

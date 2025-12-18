@@ -30,20 +30,21 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
 
 
         // fetching user data from authorizer lambda
-        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is organiser or not
         if (userType != USER_TYPE.ORGANISER) {
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
 
-        // check if 
+        // check if event was exist or not
         const record = await ddb.getEvent(eventId, organiserId);
 
         if (!record.Item) {
             return sendResponse(404, { status: "error", message: "Event not found" });
         }
 
+        // update event with new data
         const data = await ddb.updateEvent(eventId, organiserId, eventName, placeOfVenue, timeOfVenue, eventStatus);
         logger.info(`${JSON.stringify(data)}`);
 

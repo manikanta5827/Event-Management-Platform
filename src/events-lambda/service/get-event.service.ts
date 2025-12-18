@@ -4,7 +4,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
 import * as ddb from "../repository/ddb.repository";
-import { formatResponse } from "../helper/format-response.helper";
+import { formatResponse } from "../helper/get-event-response.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "getEventService"
@@ -28,7 +28,7 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
         }
-        logger.info(`Item :: ${Items}`);
+        logger.info(`Item :: ${JSON.stringify(Items)}`);
 
         // format the response
         const response = formatResponse(Items[0]);
