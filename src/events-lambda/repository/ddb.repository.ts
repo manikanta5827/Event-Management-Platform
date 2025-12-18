@@ -17,7 +17,9 @@ export const createNewEvent = async (eventId: string, eventName: string, organis
             PK: `EVENTID#${eventId}`,
             SK: `ORGANISERID#${organiserId}`,
             GSI1PK: `ORGANISERID#${organiserId}`,
-            GSI2PK: eventName,
+            GSI1SK: eventName,
+            GSI2PK: DATA_TYPE.EVENT,
+            GSI2SK: timeOfVenue,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             organiserName: organiserName,
@@ -48,9 +50,9 @@ export const queryEventByEventName = async (organiserId: string, eventName: stri
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         IndexName: 'GSI1_Table',
-        KeyConditionExpression: `GSI1PK = :ORGANISERID AND begins_with(eventName, :eventName)`,
+        KeyConditionExpression: `GSI1PK = :organiserId AND begins_with(GSI1SK, :eventName)`,
         ExpressionAttributeValues: {
-            ':ORGANISERID': `ORGANISERID#${organiserId}`,
+            ':organiserId': `ORGANISERID#${organiserId}`,
             ':eventName': `${eventName}`
         }
     })
