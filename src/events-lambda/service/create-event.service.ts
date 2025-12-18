@@ -1,6 +1,5 @@
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import logger from "../../shared/utils/logger.util";
-logger.appendKeys({ serviceName: "createEventService" });
+import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { createEventDto } from "../dto/create-event.dto";
@@ -8,6 +7,10 @@ import * as ddb from "../repository/ddb.repository";
 import generateRandomUUID from "../helper/uuid-generator.helper";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+
+const logger = baseLogger.createChild({
+    serviceName: "createEventService"
+})
 
 export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -36,7 +39,7 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         logger.info(`${JSON.stringify(Items)}`);
 
         if (Items && Items.length > 0) {
-            return sendResponse(404, { status: "error", message: "Event already exist with same event name" })
+            return sendResponse(409, { status: "error", message: "Event already exist with same event name" })
         }
 
         // generate uuid for event id

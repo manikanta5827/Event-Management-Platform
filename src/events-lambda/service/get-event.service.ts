@@ -1,11 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
-import logger from "../../shared/utils/logger.util";
+import baseLogger from "../../shared/utils/logger.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
-logger.appendKeys({ serviceName: "getEventService" });
 import * as ddb from "../repository/ddb.repository";
 import { formatResponse } from "../helper/format-response.helper";
+
+const logger = baseLogger.createChild({
+    serviceName: "getEventService"
+})
 
 export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
