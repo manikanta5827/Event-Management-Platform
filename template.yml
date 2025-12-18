@@ -187,6 +187,10 @@ Resources:
             AttributeType: S
           - AttributeName: timeOfVenue
             AttributeType: S
+          - AttributeName: GSI1PK
+            AttributeType: S
+          - AttributeName: GSI2PK
+            AttributeType: S
          
         KeySchema:
           - AttributeName: PK
@@ -208,7 +212,7 @@ Resources:
           # GSI-1
           - IndexName: GSI1_Table
             KeySchema:
-              - AttributeName: SK
+              - AttributeName: GSI1PK
                 KeyType: HASH
               - AttributeName: eventName
                 KeyType: RANGE
@@ -217,7 +221,7 @@ Resources:
           # GSI-2
           - IndexName: GSI2_Table
             KeySchema:
-              - AttributeName: dataType
+              - AttributeName: GSI2PK
                 KeyType: HASH
               - AttributeName: timeOfVenue
                 KeyType: RANGE
