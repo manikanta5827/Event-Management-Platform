@@ -101,6 +101,11 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
         updateExpression += ' eventStatus = :eventStatus ';
         ExpressionAttributeValues[':eventStatus'] = eventStatus;
     }
+    
+    // update 'updatedAt field
+    if (prev === true) updateExpression += ' , ';
+    updateExpression += ' updatedAt = :updatedAt ';
+    ExpressionAttributeValues[':updatedAt'] = new Date().toISOString();
 
     logger.info(updateExpression);
     logger.info(`${JSON.stringify(ExpressionAttributeValues)}`);
