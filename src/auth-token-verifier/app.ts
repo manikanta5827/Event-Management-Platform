@@ -2,6 +2,7 @@ import { APIGatewayTokenAuthorizerEvent, APIGatewayAuthorizerResult } from "aws-
 import jwt from "jsonwebtoken";
 import logger from "../shared/utils/logger.util";
 logger.appendKeys({ serviceName: "authTokenVerifier" })
+import { authTokenPayload } from "../shared/types/auth-token-payload.types";
 
 const AUTH_SECRET = process.env.AUTH_SECRET;
 
@@ -10,13 +11,12 @@ if (!AUTH_SECRET) {
 }
 
 export const handler = async (event: APIGatewayTokenAuthorizerEvent): Promise<APIGatewayAuthorizerResult> => {
-    console.log("Auth event:", JSON.stringify(event));
-
-    const token = event.authorizationToken.replace("Bearer ", "");
     try {
-        const decoded = jwt.verify(token, AUTH_SECRET);
+        console.log("Auth Token Verifier Triggered", JSON.stringify(event));
+
+        const token = event.authorizationToken.replace("Bearer ", "");
+        const decoded = jwt.verify(token, AUTH_SECRET) as authTokenPayload;
         logger.info(`${JSON.stringify(decoded)}`);
-        // logger.info(d);
 
         return {
             principalId: "user",
@@ -30,9 +30,7 @@ export const handler = async (event: APIGatewayTokenAuthorizerEvent): Promise<AP
                     },
                 ],
             },
-            context: {
-                username: 'username'
-            }
+            context: { ...decoded }
         };
     } catch (error) {
         return {
