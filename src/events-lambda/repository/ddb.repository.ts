@@ -10,16 +10,18 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
 
-export const createNewEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue:string, timeOfVenue: string): Promise<PutCommandOutput> => {
+export const createNewEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Item: {
             PK: `EVENTID#${eventId}`,
             SK: `ORGANISERID#${organiserId}`,
+            GSI1PK: `ORGANISERID#${organiserId}`,
+            GSI2PK: eventName,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             organiserName: organiserName,
-            eventName: `${eventName}_${getRandomInt(100, 200)}`,
+            eventName: eventName,
             lastNotified: null,
             dataType: DATA_TYPE.EVENT,
             eventStatus: EVENT_STATUS.PUBLISHED,
@@ -30,13 +32,26 @@ export const createNewEvent = async (eventId: string, eventName: string, organis
     return await ddbClient.send(command);
 }
 
-export const queryEvent = async (eventId: string): Promise<QueryCommandOutput> => {
+export const queryEventByEventId = async (eventId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :organiserId)',
         ExpressionAttributeValues: {
             ':eventId': `EVENTID#${eventId}`,
             ':organiserId': 'ORGANISERID#'
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+export const queryEventByEventName = async (organiserId: string, eventName: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        IndexName: 'GSI1_Table',
+        KeyConditionExpression: `GSI1PK = :ORGANISERID AND begins_with(eventName, :eventName)`,
+        ExpressionAttributeValues: {
+            ':ORGANISERID': `ORGANISERID#${organiserId}`,
+            ':eventName': `${eventName}`
         }
     })
     return await ddbClient.send(command);
@@ -62,10 +77,4 @@ export const deleteEvent = async (eventId: string, organiserId: string): Promise
         }
     })
     return await ddbClient.send(command);
-}
-
-function getRandomInt(min: number, max: number) {
-    min = Math.ceil(min);
-    max = Math.floor(max);
-    return Math.floor(Math.random() * (max - min + 1)) + min;
 }
