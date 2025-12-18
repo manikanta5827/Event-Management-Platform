@@ -2,6 +2,29 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Event management platform template
 
+# PARAMETERS
+Parameters:
+  LOG_LEVEL:
+    Type: String
+    Description: log level for power tools logger
+    Default: 'INFO'
+    AllowedValues: ['INFO', 'WARN', 'DEBUG', 'WARN']
+  
+  AUTH_SECRET:
+    Type: String
+    Description: auth secret for jwt token creation
+    Default: 'JWTSECRET9345'
+  
+  AUTH_TOKEN_EXPIRES_IN:
+    Type: String
+    Description: max time to live for jwt token issued
+    Default: '100h'
+  STAGE:
+    Type: String
+    Description: stage name for all resources
+    Default: Dev
+
+# GLOBAL VARIABLES
 Globals:
   Function:
     Runtime: nodejs22.x
@@ -25,7 +48,7 @@ Resources:
               TableName: !Ref EventManagementSingleTable
         Environment:
           Variables:
-            LOG_LEVEL: "INFO"
+            LOG_LEVEL: !Ref LOG_LEVEL
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
         Events:
           CreateEventApi:
@@ -60,13 +83,48 @@ Resources:
           Sourcemap: true
           EntryPoints:
             - src/events-lambda/app.ts
+    
+    # AUTH TOKEN ISSUER LAMBDA
+    AuthTokenIssuerLambda:
+      Type: AWS::Serverless::Function
+      Properties: 
+        CodeUri: ./
+        Handler: src/auth-token-issuer/app.handler
+        Timeout: 3
+        Environment:
+          Variables:
+            AUTH_SECRET: !Ref AUTH_SECRET
+            AUTH_TOKEN_EXPIRES_IN: !Ref AUTH_TOKEN_EXPIRES_IN
+        Policies:
+          - AWSLambdaBasicExecutionRole
+        Events:
+          GenerateAuthTokenApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref AuthTokenIssuerApi
+              Path: /generate-token
+              Method: post
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/auth-token-issuer/app.ts
 
     # --- API GATEWAY ---
     # EVENTS API GATEWAY
     EventsApi:
       Type: AWS::Serverless::Api
       Properties:
-        StageName: Dev
+        StageName: !Ref STAGE
+    
+    # AUTH TOKEN ISSUER API GATEWAY
+    AuthTokenIssuerApi:
+      Type: AWS::Serverless::Api
+      Properties:
+        StageName: !Ref STAGE
 
     # --- DYNAMODB TABLES
     # EVENT MANAGEMENT SINGLE TABLE
@@ -92,4 +150,8 @@ Resources:
 Outputs:
   EventsApi:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
-    Value: !Sub "https://${EventsApi}.execute-api.${AWS::Region}.amazonaws.com/Dev/events"
+    Value: !Sub "https://${EventsApi}.execute-api.${AWS::Region}.amazonaws.com/${STAGE}/events"
+  AuthTokenIssuerApi:
+    Description: API Gateway endpoint URL for Dev stage for generating auth tokens
+    Value: !Sub "https://${AuthTokenIssuerApi}.execute-api.${AWS::Region}.amazonaws.com/${STAGE}/events"
+
