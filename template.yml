@@ -192,15 +192,13 @@ Resources:
             AttributeType: S
           - AttributeName: SK
             AttributeType: S
+          - AttributeName: eventName
+            AttributeType: S
+          - AttributeName: dataType
+            AttributeType: S
+          - AttributeName: timeOfVenue
+            AttributeType: S
           - AttributeName: eventStatus
-            AttributeType: S
-          - AttributeName: GSI1PK
-            AttributeType: S
-          - AttributeName: GSI1SK
-            AttributeType: S
-          - AttributeName: GSI2PK
-            AttributeType: S
-          - AttributeName: GSI2SK
             AttributeType: S
          
         KeySchema:
@@ -208,33 +206,32 @@ Resources:
             KeyType: HASH
           - AttributeName: SK
             KeyType: RANGE
-        # LSI
-        LocalSecondaryIndexes:
-          - IndexName: LSI1_Table
-            KeySchema:
-              - AttributeName: PK
-                KeyType: HASH
-              - AttributeName: eventStatus
-                KeyType: RANGE
-            Projection:
-              ProjectionType: ALL
 
         GlobalSecondaryIndexes:
           # GSI-1
           - IndexName: GSI1_Table
             KeySchema:
-              - AttributeName: GSI1PK
+              - AttributeName: SK
                 KeyType: HASH
-              - AttributeName: GSI1SK
+              - AttributeName: eventName
                 KeyType: RANGE
             Projection:
               ProjectionType: ALL
           # GSI-2
           - IndexName: GSI2_Table
             KeySchema:
-              - AttributeName: GSI2PK
+              - AttributeName: dataType
                 KeyType: HASH
-              - AttributeName: GSI2SK
+              - AttributeName: timeOfVenue
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+          # GSI-2
+          - IndexName: GSI3_Table
+            KeySchema:
+              - AttributeName: eventStatus
+                KeyType: HASH
+              - AttributeName: timeOfVenue
                 KeyType: RANGE
             Projection:
               ProjectionType: ALL
