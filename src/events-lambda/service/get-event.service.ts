@@ -20,7 +20,7 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         }
 
         const { eventId } = requestPayload.data;
-        const { Items } = await ddb.queryEvent(eventId);
+        const { Items } = await ddb.queryEventByEventId(eventId);
 
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
