@@ -32,11 +32,14 @@ Parameters:
 # GLOBAL VARIABLES
 Globals:
   Function:
-    Runtime: nodejs22.x
+    Runtime: nodejs24.x
     Architectures:
       - arm64
     LoggingConfig:
       LogFormat: JSON
+    Environment:
+      Variables:
+        LOG_LEVEL: !Ref LogLevel
 
 Resources: 
     # --- LAMBDA FUNCTIONS ---
@@ -53,13 +56,12 @@ Resources:
               TableName: !Ref EventManagementSingleTable
         Environment:
           Variables:
-            LOG_LEVEL: !Ref LogLevel
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
         Events:
           CreateEventApi:
             Type: Api
             Properties:
-              RestApiId: !Ref EventsApi
+              RestApiId: !Ref EventsManagementApiGate
               Path: /events
               Method: post
               Auth:
@@ -67,7 +69,7 @@ Resources:
           GetEventApi:
             Type: Api
             Properties:
-              RestApiId: !Ref EventsApi
+              RestApiId: !Ref EventsManagementApiGate
               Path: /events/{eventId}
               Method: get
               Auth:
@@ -75,7 +77,7 @@ Resources:
           UpdateEventApi:
             Type: Api
             Properties:
-              RestApiId: !Ref EventsApi
+              RestApiId: !Ref EventsManagementApiGate
               Path: /events
               Method: put
               Auth:
@@ -83,7 +85,7 @@ Resources:
           DeleteEventApi:
             Type: Api
             Properties:
-              RestApiId: !Ref EventsApi
+              RestApiId: !Ref EventsManagementApiGate
               Path: /events
               Method: delete
               Auth:
@@ -106,7 +108,6 @@ Resources:
         Timeout: 3
         Environment:
           Variables:
-            LOG_LEVEL: !Ref LogLevel
             AUTH_SECRET: !Ref AuthSecret
             AUTH_TOKEN_EXPIRES_IN: !Ref AuthTokenExpiresIn
         Policies:
@@ -115,9 +116,11 @@ Resources:
           GenerateAuthTokenApi:
             Type: Api
             Properties:
-              RestApiId: !Ref AuthTokenIssuerApi
+              RestApiId: !Ref EventsManagementApiGate
               Path: /generate-token
               Method: post
+              Auth:
+                Authorizer: NONE
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
@@ -150,21 +153,19 @@ Resources:
 
     # --- API GATEWAY ---
     # EVENTS API GATEWAY
-    EventsApi:
+    EventsManagementApiGate:
       Type: AWS::Serverless::Api
       Properties:
         StageName: !Ref Stage
+        Cors:
+          AllowOrigin: "'*'"
+          AllowHeaders: "'Content-Type,Authorization'"
+          AllowMethods: "'GET,POST,OPTIONS'"
         Auth:
           DefaultAuthorizer: AuthTokenVerifier
           Authorizers:
             AuthTokenVerifier:
               FunctionArn: !GetAtt AuthTokenVerifierLambda.Arn
-    
-    # AUTH TOKEN ISSUER API GATEWAY
-    AuthTokenIssuerApi:
-      Type: AWS::Serverless::Api
-      Properties:
-        StageName: !Ref Stage
 
     # --- DYNAMODB TABLES
     # EVENT MANAGEMENT SINGLE TABLE
@@ -178,20 +179,53 @@ Resources:
             AttributeType: S
           - AttributeName: SK
             AttributeType: S
+          - AttributeName: eventStatus
+            AttributeType: S
+          - AttributeName: eventName
+            AttributeType: S
+          - AttributeName: dataType
+            AttributeType: S
+          - AttributeName: timeOfVenue
+            AttributeType: S
+         
         KeySchema:
           - AttributeName: PK
             KeyType: HASH
           - AttributeName: SK
             KeyType: RANGE
-        PointInTimeRecoverySpecification:
-          PointInTimeRecoveryEnabled: true
+        # LSI
+        LocalSecondaryIndexes:
+          - IndexName: LSI1_Table
+            KeySchema:
+              - AttributeName: PK
+                KeyType: HASH
+              - AttributeName: eventStatus
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
 
+        GlobalSecondaryIndexes:
+          # GSI-1
+          - IndexName: GSI1_Table
+            KeySchema:
+              - AttributeName: SK
+                KeyType: HASH
+              - AttributeName: eventName
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+          # GSI-2
+          - IndexName: GSI2_Table
+            KeySchema:
+              - AttributeName: dataType
+                KeyType: HASH
+              - AttributeName: timeOfVenue
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
 
 Outputs:
-  EventsApi:
+  EventsManagementApiGate:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
-    Value: !Sub "https://${EventsApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/events"
-  AuthTokenIssuerApi:
-    Description: API Gateway endpoint URL for Dev stage for generating auth tokens
-    Value: !Sub "https://${AuthTokenIssuerApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/generate-token"
+    Value: !Sub "https://${EventsManagementApiGate}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
 
