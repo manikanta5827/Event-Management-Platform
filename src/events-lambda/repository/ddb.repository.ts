@@ -1,8 +1,11 @@
 import ddbClient from "../../shared/aws/dynamodb/config/ddb.client";
-import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput } from '@aws-sdk/lib-dynamodb';
-import logger from "../../shared/utils/logger.util";
-logger.appendKeys({ serviceName: "ddb-repository" });
+import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput } from '@aws-sdk/lib-dynamodb';
+import baseLogger from "../../shared/utils/logger.util";
 import { EVENT_STATUS, DATA_TYPE } from "../../shared/types/ddb-global-statics.types";
+
+const logger = baseLogger.createChild({
+    serviceName: "ddb-repository"
+})
 
 const EVENT_MANAGEMENT_SINGLE_TABLE = process.env.EVENT_MANAGEMENT_SINGLE_TABLE;
 
@@ -50,7 +53,7 @@ export const queryEventByEventName = async (organiserId: string, eventName: stri
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         IndexName: 'GSI1_Table',
-        KeyConditionExpression: `GSI1PK = :organiserId AND begins_with(GSI1SK, :eventName)`,
+        KeyConditionExpression: 'GSI1PK = :organiserId AND GSI1SK = :eventName',
         ExpressionAttributeValues: {
             ':organiserId': `ORGANISERID#${organiserId}`,
             ':eventName': `${eventName}`
@@ -66,6 +69,51 @@ export const getEvent = async (eventId: string, organiserId: string): Promise<Ge
             PK: `EVENTID#${eventId}`,
             SK: `ORGANISERID#${organiserId}`
         }
+    })
+    return await ddbClient.send(command);
+}
+
+export const updateEvent = async (eventId: string, organiserId: string, eventName: string | undefined, placeOfVenue: string | undefined, timeOfVenue: string | undefined, eventStatus: string | undefined): Promise<UpdateCommandOutput> => {
+
+    let updateExpression = 'SET ';
+    let ExpressionAttributeValues: Record<string, string> = {};
+    let prev = false;
+    if (eventName) {
+        updateExpression += ' eventName = :eventName , GSI1SK = :eventName ';
+        ExpressionAttributeValues[':eventName'] = eventName;
+        prev = true;
+    }
+
+    if (placeOfVenue) {
+        if (prev === true) updateExpression += ' , ';
+        updateExpression += ' placeOfVenue = :placeOfVenue ';
+        ExpressionAttributeValues[':placeOfVenue'] = placeOfVenue;
+    }
+
+    if (timeOfVenue) {
+        if (prev === true) updateExpression += ' , ';
+        updateExpression += ' timeOfVenue = :timeOfVenue ';
+        ExpressionAttributeValues[':timeOfVenue'] = timeOfVenue;
+    }
+
+    if (eventStatus) {
+        if (prev === true) updateExpression += ' , ';
+        updateExpression += ' eventStatus = :eventStatus ';
+        ExpressionAttributeValues[':eventStatus'] = eventStatus;
+    }
+
+    logger.info(updateExpression);
+    logger.info(`${JSON.stringify(ExpressionAttributeValues)}`);
+
+    const command = new UpdateCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ORGANISERID#${organiserId}`
+        },
+        UpdateExpression: updateExpression,
+        ExpressionAttributeValues: ExpressionAttributeValues,
+        ReturnValues: "ALL_NEW"
     })
     return await ddbClient.send(command);
 }
