@@ -10,6 +10,7 @@ import { generateAuthToken } from "./helper/jwt-token-generator.helper";
 // This lambda is responsible for issuing auth token to organiser and attedee
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
+        logger.info("auth token issuer triggered");
         const body = event.body ? JSON.parse(event.body as string) : {};
         const requestPayload = userLoginDto.safeParse(body);
 
@@ -20,6 +21,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const { userType, userName } = requestPayload.data;
         const userId = generateRandomUUID();
         const authToken = generateAuthToken(userId, userType, userName);
+        logger.info(`authtoken :: ${authToken}`);
         return sendResponse(201, { status: "success", message: "Auth token created Successfully", auth_token: authToken });
     } catch (error) {
         return sendErrorResponse(error);
