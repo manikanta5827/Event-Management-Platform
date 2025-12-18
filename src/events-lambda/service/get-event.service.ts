@@ -4,7 +4,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
 import * as ddb from "../repository/ddb.repository";
-import { formatResponse } from "../helper/get-event-response.helper";
+import { formatGetEventResponse } from "../helper/get-event-response.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "getEventService"
@@ -31,7 +31,7 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         logger.info(`Item :: ${JSON.stringify(Items)}`);
 
         // format the response
-        const response = formatResponse(Items[0]);
+        const response = formatGetEventResponse(Items[0]);
         return sendResponse(200, { status: "success", message: "Event retrived successfully", event: response })
     } catch (error) {
         return sendErrorResponse(error);
