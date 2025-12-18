@@ -2,6 +2,7 @@ import ddbClient from "../../shared/aws/dynamodb/config/ddb.client";
 import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput } from '@aws-sdk/lib-dynamodb';
 import logger from "../../shared/utils/logger.util";
 logger.appendKeys({ serviceName: "ddb-repository" });
+import { EVENT_STATUS, TYPE } from "../types/format-response.types";
 
 const EVENT_MANAGEMENT_SINGLE_TABLE = process.env.EVENT_MANAGEMENT_SINGLE_TABLE;
 
@@ -9,7 +10,7 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
 
-export const createNewEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string): Promise<PutCommandOutput> => {
+export const createNewEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue:string, timeOfVenue: string): Promise<PutCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Item: {
@@ -20,9 +21,10 @@ export const createNewEvent = async (eventId: string, eventName: string, organis
             organiserName: organiserName,
             eventName: `${eventName}_${getRandomInt(100, 200)}`,
             lastNotified: null,
-            type: "EVENT",
-            status: "PUBLISHED",
-            noOfAttendees: 0
+            type: TYPE.EVENT,
+            event_status: EVENT_STATUS.PUBLISHED,
+            placeOfVenue: placeOfVenue,
+            timeOfVenue: timeOfVenue
         },
     })
     return await ddbClient.send(command);

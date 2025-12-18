@@ -17,9 +17,9 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
 
-        const { eventName, organiserId, organiserName } = requestPayload.data;
+        const { eventName, organiserId, organiserName, placeOfVenue, timeOfVenue } = requestPayload.data;
         const eventId = generateRandomUUID();
-        const eventRecord = await createNewEvent(eventId, eventName, organiserId, organiserName);
+        const eventRecord = await createNewEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue);
         logger.info(`output :: ${eventRecord}`);
 
         return sendResponse(201, { status: "success", message: "Event created successfully", event_id: eventId })
