@@ -23,11 +23,20 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         const { eventName, placeOfVenue, timeOfVenue } = requestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId : organiserId, userName : organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is organiser or not
         if (userType != USER_TYPE.ORGANISER) {
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
+        }
+
+        // check if already event exist or not in combination of [ organiserId, eventName ]
+        // using GSI1_Table
+        const { Items } = await ddb.queryEventByEventName(organiserId, eventName);
+        logger.info(`${JSON.stringify(Items)}`);
+
+        if (Items && Items.length > 0) {
+            return sendResponse(404, { status: "error", message: "Event already exist with same event name" })
         }
 
         // generate uuid for event id
