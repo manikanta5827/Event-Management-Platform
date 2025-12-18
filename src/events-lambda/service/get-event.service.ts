@@ -4,13 +4,15 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
 logger.appendKeys({ serviceName: "getEventService" });
-import { queryEvent } from "../repository/ddb.repository";
+import * as ddb from "../repository/ddb.repository";
 import { formatResponse } from "../helper/format-response.helper";
 
 export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("get event handler triggered");
-        let pathParameters = event.pathParameters ?? {};
+
+        // validate path params
+        const pathParameters = event.pathParameters ?? {};
 
         const requestPayload = getEventDto.safeParse(pathParameters);
         if (!requestPayload.success) {
@@ -18,13 +20,15 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         }
 
         const { eventId } = requestPayload.data;
-        const { Items } = await queryEvent(eventId);
+        const { Items } = await ddb.queryEvent(eventId);
 
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
         }
         logger.info(`Item :: ${Items}`);
-        let response = formatResponse(Items[0]);
+
+        // format the response
+        const response = formatResponse(Items[0]);
         return sendResponse(200, { status: "success", message: "Event retrived successfully", event: response })
     } catch (error) {
         return sendErrorResponse(error);

@@ -22,7 +22,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const userId = generateRandomUUID();
         const authToken = generateAuthToken(userId, userType, userName);
         logger.info(`authtoken :: ${authToken}`);
-        return sendResponse(201, { status: "success", message: "Auth token created Successfully", auth_token: authToken });
+        return sendResponse(201, { status: "success", message: "Auth token created Successfully", authToken: authToken });
     } catch (error) {
         return sendErrorResponse(error);
     }

@@ -62,24 +62,32 @@ Resources:
               RestApiId: !Ref EventsApi
               Path: /events
               Method: post
+              Auth:
+                Authorizer: AuthTokenVerifier
           GetEventApi:
             Type: Api
             Properties:
               RestApiId: !Ref EventsApi
               Path: /events/{eventId}
               Method: get
+              Auth:
+                Authorizer: NONE
           UpdateEventApi:
             Type: Api
             Properties:
               RestApiId: !Ref EventsApi
               Path: /events
               Method: put
+              Auth:
+                Authorizer: AuthTokenVerifier
           DeleteEventApi:
             Type: Api
             Properties:
               RestApiId: !Ref EventsApi
               Path: /events
               Method: delete
+              Auth:
+                Authorizer: AuthTokenVerifier
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
@@ -118,6 +126,27 @@ Resources:
           Sourcemap: true
           EntryPoints:
             - src/auth-token-issuer/app.ts
+    
+    # Auth Token Verifier lambda function
+    AuthTokenVerifierLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/auth-token-verifier/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+        Environment:
+          Variables:
+            AUTH_SECRET: !Ref AuthSecret
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/auth-token-verifier/app.ts
 
     # --- API GATEWAY ---
     # EVENTS API GATEWAY
@@ -125,6 +154,11 @@ Resources:
       Type: AWS::Serverless::Api
       Properties:
         StageName: !Ref Stage
+        Auth:
+          DefaultAuthorizer: AuthTokenVerifier
+          Authorizers:
+            AuthTokenVerifier:
+              FunctionArn: !GetAtt AuthTokenVerifierLambda.Arn
     
     # AUTH TOKEN ISSUER API GATEWAY
     AuthTokenIssuerApi:

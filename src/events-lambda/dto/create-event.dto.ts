@@ -7,18 +7,6 @@ export const createEventDto = z.object({
                 ? "eventName is required"
                 : "eventName should be a string",
     }),
-    organiserId: z.string({
-        error: (iss) =>
-            iss.input === undefined
-                ? "organiserId is required"
-                : "organiserId should be a string",
-    }),
-    organiserName: z.string({
-        error: (iss) =>
-            iss.input === undefined
-                ? "organiserName is required"
-                : "organiserName should be a string",
-    }),
     placeOfVenue: z.string({
         error: (iss) =>
             iss.input === undefined

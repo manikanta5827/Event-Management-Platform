@@ -1,0 +1,15 @@
+export enum EVENT_STATUS {
+    PUBLISHED = "PUBLISHED",
+    CANCELLED = "CANCELLED"
+}
+
+export enum DATA_TYPE {
+    EVENT = "EVENT",
+    REGISTRATION = "REGISTRATION",
+    MATERIAL = "MATERIAL"
+}
+
+export enum USER_TYPE {
+    ORGANISER = "ORGANISER",
+    ATTENDEE = "ATTENDEE"
+}
