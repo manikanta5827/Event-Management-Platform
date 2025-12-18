@@ -4,22 +4,27 @@ Description: Event management platform template
 
 # PARAMETERS
 Parameters:
-  LOG_LEVEL:
+  LogLevel:
     Type: String
     Description: log level for power tools logger
-    Default: 'INFO'
-    AllowedValues: ['INFO', 'WARN', 'DEBUG', 'WARN']
-  
-  AUTH_SECRET:
+    Default: INFO
+    AllowedValues: 
+      - INFO
+      - WARN
+      - DEBUG
+      - WARN
+
+  AuthSecret:
     Type: String
     Description: auth secret for jwt token creation
-    Default: 'JWTSECRET9345'
-  
-  AUTH_TOKEN_EXPIRES_IN:
+    Default: JWTSECRET9345
+
+  AuthTokenExpiresIn:
     Type: String
     Description: max time to live for jwt token issued
     Default: '100h'
-  STAGE:
+
+  Stage:
     Type: String
     Description: stage name for all resources
     Default: Dev
@@ -48,7 +53,7 @@ Resources:
               TableName: !Ref EventManagementSingleTable
         Environment:
           Variables:
-            LOG_LEVEL: !Ref LOG_LEVEL
+            LOG_LEVEL: !Ref LogLevel
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
         Events:
           CreateEventApi:
@@ -93,8 +98,9 @@ Resources:
         Timeout: 3
         Environment:
           Variables:
-            AUTH_SECRET: !Ref AUTH_SECRET
-            AUTH_TOKEN_EXPIRES_IN: !Ref AUTH_TOKEN_EXPIRES_IN
+            LOG_LEVEL: !Ref LogLevel
+            AUTH_SECRET: !Ref AuthSecret
+            AUTH_TOKEN_EXPIRES_IN: !Ref AuthTokenExpiresIn
         Policies:
           - AWSLambdaBasicExecutionRole
         Events:
@@ -118,20 +124,20 @@ Resources:
     EventsApi:
       Type: AWS::Serverless::Api
       Properties:
-        StageName: !Ref STAGE
+        StageName: !Ref Stage
     
     # AUTH TOKEN ISSUER API GATEWAY
     AuthTokenIssuerApi:
       Type: AWS::Serverless::Api
       Properties:
-        StageName: !Ref STAGE
+        StageName: !Ref Stage
 
     # --- DYNAMODB TABLES
     # EVENT MANAGEMENT SINGLE TABLE
     EventManagementSingleTable:
       Type: AWS::DynamoDB::Table
       Properties:
-        TableName: EventManagementSingleTable
+        TableName: !Sub EventManagementSingleTable-${Stage}
         BillingMode: PAY_PER_REQUEST
         AttributeDefinitions:
           - AttributeName: PK
@@ -150,8 +156,8 @@ Resources:
 Outputs:
   EventsApi:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
-    Value: !Sub "https://${EventsApi}.execute-api.${AWS::Region}.amazonaws.com/${STAGE}/events"
+    Value: !Sub "https://${EventsApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/events"
   AuthTokenIssuerApi:
     Description: API Gateway endpoint URL for Dev stage for generating auth tokens
-    Value: !Sub "https://${AuthTokenIssuerApi}.execute-api.${AWS::Region}.amazonaws.com/${STAGE}/events"
+    Value: !Sub "https://${AuthTokenIssuerApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/generate-token"
 
