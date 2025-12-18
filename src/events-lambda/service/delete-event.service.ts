@@ -4,11 +4,15 @@ import logger from "../../shared/utils/logger.util";
 logger.appendKeys({ serviceName: "deleteEventService" });
 import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
-import { deleteEvent, getEvent } from "../repository/ddb.repository";
+import * as ddb from "../repository/ddb.repository";
+import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
+import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
 export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("Delete event handler triggered");
+
+        // validate queryParams
         let queryParams = event.queryStringParameters ?? {};
 
         const requestPayload = deleteEventDto.safeParse(queryParams);
@@ -16,17 +20,28 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
 
-        const { eventId, organiserId } = requestPayload.data;
+        const { eventId } = requestPayload.data;
 
-        const record = await getEvent(eventId, organiserId);
+        // fetching user data from authorizer lambda
+        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
-        if(!record.Item) {
-            return sendResponse(404, { status: "error", message: "Event not found"});
+        // check if user is organiser or not
+        if (userType != USER_TYPE.ORGANISER) {
+            return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
-        
-        const response = await deleteEvent(eventId, organiserId);
+
+        // check if event exist with that eventId and organiserId
+        const record = await ddb.getEvent(eventId, organiserId);
+
+        if (!record.Item) {
+            return sendResponse(404, { status: "error", message: "Event not found" });
+        }
+
+        // delete the event
+        const response = await ddb.deleteEvent(eventId, organiserId);
         logger.info(`${JSON.stringify(response)}`);
-        return sendResponse(200, { status: "success", message: "Event deleted successfully"});
+        
+        return sendResponse(200, { status: "success", message: "Event deleted successfully" });
     } catch (error) {
         return sendErrorResponse(error);
     }

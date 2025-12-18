@@ -4,24 +4,38 @@ logger.appendKeys({ serviceName: "createEventService" });
 import sendResponse from "../../shared/utils/success-response.util";
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { createEventDto } from "../dto/create-event.dto";
-import { createNewEvent } from "../repository/ddb.repository";
+import * as ddb from "../repository/ddb.repository";
 import generateRandomUUID from "../helper/uuid-generator.helper";
+import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
+import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
 export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info("create event handler triggered");
-        logger.info(JSON.stringify(event));
+
+        // validate body data
         let body = event ? JSON.parse(event.body as string) : {};
         const requestPayload = createEventDto.safeParse(body);
 
         if (!requestPayload.success) {
             return sendResponse(400, { status: "error", message: requestPayload.error?.issues[0].message })
         }
-        logger.info(`data :: ${JSON.stringify(requestPayload.data)}`);
-        const { eventName, organiserId, organiserName, placeOfVenue, timeOfVenue } = requestPayload.data;
+        const { eventName, placeOfVenue, timeOfVenue } = requestPayload.data;
+
+        // fetching user data from authorizer lambda
+        const { userId : organiserId, userName : organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+
+        // check if user is organiser or not
+        if (userType != USER_TYPE.ORGANISER) {
+            return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
+        }
+
+        // generate uuid for event id
         const eventId = generateRandomUUID();
-        const eventRecord = await createNewEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue);
-        logger.info(`output :: ${eventRecord}`);
+
+        // create event
+        const eventRecord = await ddb.createNewEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue);
+        logger.info(`${eventRecord}`);
 
         return sendResponse(201, { status: "success", message: "Event created successfully", event_id: eventId })
     } catch (error) {
