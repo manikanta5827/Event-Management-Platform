@@ -29,7 +29,8 @@
   },
   "type": "module",
   "scripts": {
-    "build": "sam validate --lint && sam build && sam deploy --no-confirm-changeset",
+    "build": "sam validate --lint && sam build",
+    "deploy": "sam deploy --no-confirm-changeset",
     "delete": "aws cloudformation delete-stack --stack-name event-management-platform"
   },
   "repository": {
