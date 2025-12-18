@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import type { StringValue } from "ms";
+import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 
 const AUTH_SECRET = process.env.AUTH_SECRET;
 const AUTH_TOKEN_EXPIRES_IN = process.env.AUTH_TOKEN_EXPIRES_IN;
@@ -13,7 +14,7 @@ if (!AUTH_TOKEN_EXPIRES_IN) {
 }
 
 export const generateAuthToken = (userId: string, userType: string, userName: string): string => {
-    const payload = { USER_TYPE: userType, USER_NAME: userName, USER_ID: userId };
+    const payload = { userType, userName, userId } as authTokenPayload;
 
-    return jwt.sign(payload, AUTH_SECRET, { expiresIn: AUTH_TOKEN_EXPIRES_IN as StringValue});
+    return jwt.sign(payload, AUTH_SECRET, { expiresIn: AUTH_TOKEN_EXPIRES_IN as StringValue });
 }
