@@ -34,7 +34,7 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
         }
 
         // check if event exist with that eventId and organiserId
-        const record = await ddb.getEvent(eventId, organiserId);
+        const record = await ddb.getEventByEventIdOrganiserId(eventId, organiserId);
 
         if (!record.Item) {
             return sendResponse(404, { status: "error", message: "Event not found" });
