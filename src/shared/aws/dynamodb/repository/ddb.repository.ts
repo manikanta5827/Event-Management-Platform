@@ -37,13 +37,26 @@ export const createEvent = async (eventId: string, eventName: string, organiserI
 }
 
 // main table
-export const queryEventByEventId = async (eventId: string): Promise<QueryCommandOutput> => {
+export const queryEventByEventIdAndOrganiser = async (eventId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :organiserId)',
         ExpressionAttributeValues: {
             ':eventId': `EVENTID#${eventId}`,
             ':organiserId': 'ORGANISERID#'
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
+export const queryEventByEventIdAndAttendee = async (eventId: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :attendeeId)',
+        ExpressionAttributeValues: {
+            ':eventId': `EVENTID#${eventId}`,
+            ':attendeeId': 'ATTENDEEID#'
         }
     })
     return await ddbClient.send(command);
