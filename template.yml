@@ -29,6 +29,13 @@ Parameters:
     Description: stage name for all resources
     Default: Dev
 
+  PreSignedUrlValidationTime:
+    Type: Number
+    Description: Validation time for pre signed url for uploading materials
+    Default: 3600
+    MinValue: 600
+    MaxValue: 36000
+    
 # GLOBAL VARIABLES
 Globals:
   Function:
@@ -171,6 +178,42 @@ Resources:
           EntryPoints:
             - src/registration-lambda/app.ts
 
+    # MATERIALS LAMBDA
+    MaterialsLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/materials-lambda/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          - DynamoDBCrudPolicy:
+              TableName: !Ref EventManagementSingleTable
+          - S3WritePolicy:
+              BucketName: !Ref MaterialsBucket
+        Environment:
+          Variables:
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+            BUCKET_NAME: !Ref MaterialsBucket
+            PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
+        Events:
+          UploadMaterialApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /events/{eventId}/materials
+              Method: post
+              Auth:
+                Authorizer: AuthTokenVerifier
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/materials-lambda/app.ts 
+
     # AUTH TOKEN ISSUER LAMBDA
     AuthTokenIssuerLambda:
       Type: AWS::Serverless::Function
@@ -222,6 +265,10 @@ Resources:
           Sourcemap: true
           EntryPoints:
             - src/auth-token-verifier/app.ts
+
+    # --- S3 Bucket
+    MaterialsBucket:
+      Type: AWS::S3::Bucket
 
     # --- API GATEWAY
     # EVENTS API GATEWAY
