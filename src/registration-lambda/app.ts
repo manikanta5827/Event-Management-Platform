@@ -3,6 +3,7 @@ import httpRouter from '@middy/http-router';
 import { userEventRegistration } from './service/user-event-registration.service';
 import { listEventAttendees } from './service/list-event-attendees.service';
 import { listUserRegistrations } from './service/list-user-registrations.service';
+import { updateAttendeeRegistration } from './service/update-attendee-registration.service';
 
 const router = httpRouter([
     {
@@ -19,6 +20,11 @@ const router = httpRouter([
         method: 'GET',
         path: '/users/{userId}/registrations',
         handler: listUserRegistrations
+    },
+    {
+        method: 'PUT',
+        path: '/registrations/{eventId}/{userId}',
+        handler: updateAttendeeRegistration
     }
 ])
 

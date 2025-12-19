@@ -154,6 +154,14 @@ Resources:
               Method: get
               Auth:
                 Authorizer: NONE
+          UpdateAttendeeRegistrationStatusApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /registrations/{eventId}/{userId}
+              Method: put
+              Auth:
+                Authorizer: AuthTokenVerifier
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
