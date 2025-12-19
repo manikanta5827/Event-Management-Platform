@@ -5,7 +5,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import { updateEventDto } from "../dto/update-event.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
-import * as ddb from '../repository/ddb.repository';
+import * as ddb from '../../shared/aws/dynamodb/repository/ddb.repository';
 
 const logger = baseLogger.createChild({
     serviceName: "updateEventService"
@@ -37,8 +37,8 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
 
-        // check if event was exist or not
-        const record = await ddb.getEvent(eventId, organiserId);
+        // check if event is exist with the organiserId
+        const record = await ddb.getEventByEventIdOrganiserId(eventId, organiserId);
 
         if (!record.Item) {
             return sendResponse(404, { status: "error", message: "Event not found" });

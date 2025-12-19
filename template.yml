@@ -42,7 +42,7 @@ Globals:
         LOG_LEVEL: !Ref LogLevel
 
 Resources: 
-    # --- LAMBDA FUNCTIONS ---
+    # --- LAMBDA FUNCTIONS
     # EVENTS LAMBDA
     EventsLambda:
       Type: AWS::Serverless::Function
@@ -115,6 +115,38 @@ Resources:
           EntryPoints:
             - src/events-lambda/app.ts
     
+    # REGISTRATION LAMBDA
+    RegistrationLmabda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/registration-lambda/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          - DynamoDBCrudPolicy:
+              TableName: !Ref EventManagementSingleTable
+        Environment:
+          Variables:
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+        Events:
+          UserEventRegistrationApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /events/{eventId}/register
+              Method: post
+              Auth:
+                Authorizer: AuthTokenVerifier
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/registration-lambda/app.ts
+
     # AUTH TOKEN ISSUER LAMBDA
     AuthTokenIssuerLambda:
       Type: AWS::Serverless::Function
@@ -167,7 +199,7 @@ Resources:
           EntryPoints:
             - src/auth-token-verifier/app.ts
 
-    # --- API GATEWAY ---
+    # --- API GATEWAY
     # EVENTS API GATEWAY
     EventsManagementApiGate:
       Type: AWS::Serverless::Api
@@ -200,7 +232,9 @@ Resources:
             AttributeType: S
           - AttributeName: SK
             AttributeType: S
-          - AttributeName: eventName
+          - AttributeName: GSI1PK
+            AttributeType: S
+          - AttributeName: GSI1SK
             AttributeType: S
           - AttributeName: dataType
             AttributeType: S
@@ -219,9 +253,9 @@ Resources:
           # GSI-1
           - IndexName: GSI1_Table
             KeySchema:
-              - AttributeName: SK
+              - AttributeName: GSI1PK
                 KeyType: HASH
-              - AttributeName: eventName
+              - AttributeName: GSI1SK
                 KeyType: RANGE
             Projection:
               ProjectionType: ALL

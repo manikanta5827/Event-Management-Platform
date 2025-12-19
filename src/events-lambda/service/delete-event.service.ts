@@ -3,7 +3,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
-import * as ddb from "../repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
@@ -34,7 +34,7 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
         }
 
         // check if event exist with that eventId and organiserId
-        const record = await ddb.getEvent(eventId, organiserId);
+        const record = await ddb.getEventByEventIdOrganiserId(eventId, organiserId);
 
         if (!record.Item) {
             return sendResponse(404, { status: "error", message: "Event not found" });

@@ -1,7 +1,7 @@
-import ddbClient from "../../shared/aws/dynamodb/config/ddb.client";
+import ddbClient from "../config/ddb.client";
 import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput } from '@aws-sdk/lib-dynamodb';
-import baseLogger from "../../shared/utils/logger.util";
-import { EVENT_STATUS, DATA_TYPE } from "../../shared/types/ddb-global-statics.types";
+import baseLogger from "../../../utils/logger.util";
+import { EVENT_STATUS, DATA_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 
 const logger = baseLogger.createChild({
     serviceName: "ddb-repository"
@@ -13,12 +13,15 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
 
+// main table
 export const createEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Item: {
             PK: `EVENTID#${eventId}`,
             SK: `ORGANISERID#${organiserId}`,
+            GSI1PK: `ORGANISERID#${organiserId}`,
+            GSI1SK: eventName,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             organiserName: organiserName,
@@ -33,6 +36,7 @@ export const createEvent = async (eventId: string, eventName: string, organiserI
     return await ddbClient.send(command);
 }
 
+// main table
 export const queryEventByEventId = async (eventId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -45,11 +49,12 @@ export const queryEventByEventId = async (eventId: string): Promise<QueryCommand
     return await ddbClient.send(command);
 }
 
-export const queryEventByEventName = async (organiserId: string, eventName: string): Promise<QueryCommandOutput> => {
+// using GSI1_Table
+export const queryEventByOrganiserIdEventName = async (organiserId: string, eventName: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         IndexName: 'GSI1_Table',
-        KeyConditionExpression: 'SK = :organiserId AND eventName = :eventName',
+        KeyConditionExpression: 'GSI1PK = :organiserId AND GSI1SK = :eventName',
         ExpressionAttributeValues: {
             ':organiserId': `ORGANISERID#${organiserId}`,
             ':eventName': `${eventName}`
@@ -58,7 +63,8 @@ export const queryEventByEventName = async (organiserId: string, eventName: stri
     return await ddbClient.send(command);
 }
 
-export const getEvent = async (eventId: string, organiserId: string): Promise<GetCommandOutput> => {
+// main table
+export const getEventByEventIdOrganiserId = async (eventId: string, organiserId: string): Promise<GetCommandOutput> => {
     const command = new GetCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Key: {
@@ -69,6 +75,19 @@ export const getEvent = async (eventId: string, organiserId: string): Promise<Ge
     return await ddbClient.send(command);
 }
 
+// main table
+export const getEventByEventIdAttendeeId = async (eventId: string, attendeeId: string): Promise<GetCommandOutput> => {
+    const command = new GetCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ATTENDEEID#${attendeeId}`
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
 export const updateEvent = async (eventId: string, organiserId: string, eventName: string | undefined, placeOfVenue: string | undefined, timeOfVenue: string | undefined, eventStatus: string | undefined): Promise<UpdateCommandOutput> => {
 
     let updateExpression = 'SET ';
@@ -119,6 +138,7 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
     return await ddbClient.send(command);
 }
 
+// main table
 export const deleteEvent = async (eventId: string, organiserId: string): Promise<DeleteCommandOutput> => {
     const command = new DeleteCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -130,11 +150,12 @@ export const deleteEvent = async (eventId: string, organiserId: string): Promise
     return await ddbClient.send(command);
 }
 
-export const queryEventsByOrgId = async (organiserId: string): Promise<QueryCommandOutput> => {
+// using GSI1-table
+export const queryEventsByOrganiserId = async (organiserId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         IndexName: 'GSI1_Table',
-        KeyConditionExpression: 'SK = :organiserId',
+        KeyConditionExpression: 'GSI1PK = :organiserId',
         ExpressionAttributeValues: {
             ':organiserId': `ORGANISERID#${organiserId}`
         }
@@ -151,6 +172,26 @@ export const queryEventsByStatus = async (eventStatus: string): Promise<QueryCom
         ExpressionAttributeValues: {
             ':eventStatus': eventStatus
         }
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
+export const createRegistrationForUser = async(eventId: string, attendeeId: string, attendeeName: string, organiserName:string): Promise<PutCommandOutput> =>{
+    const command = new PutCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Item: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ATTENDEEID#${attendeeId}`,
+            GSI1PK: `ATTENDEEID#${attendeeId}`,
+            GSI1SK: APPROVAL_STATUS.PENDING,
+            attendeeName: attendeeName,
+            organiserName: organiserName,
+            dataType: DATA_TYPE.REGISTRATION,
+            approvalStatus: APPROVAL_STATUS.PENDING,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        },
     })
     return await ddbClient.send(command);
 }

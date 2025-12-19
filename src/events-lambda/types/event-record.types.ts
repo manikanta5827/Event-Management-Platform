@@ -1,6 +1,6 @@
 import { EVENT_STATUS } from "../../shared/types/ddb-global-statics.types"
 
-export type getEventResponseType = {
+export type eventRecordType = {
     eventId: string,
     eventName: string,
     organiserId: string,

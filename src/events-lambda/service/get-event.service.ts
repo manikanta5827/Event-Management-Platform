@@ -3,8 +3,8 @@ import baseLogger from "../../shared/utils/logger.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
-import * as ddb from "../repository/ddb.repository";
-import { formatGetEventResponse } from "../helper/get-event-response.helper";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import { formatEventRecord } from "../helper/format-event-record";
 
 const logger = baseLogger.createChild({
     serviceName: "getEventService"
@@ -31,7 +31,7 @@ export const getEventHandler = async (event: APIGatewayProxyEvent): Promise<APIG
         logger.info(`Item :: ${JSON.stringify(Items)}`);
 
         // format the response
-        const response = formatGetEventResponse(Items[0]);
+        const response = formatEventRecord(Items[0]);
         return sendResponse(200, { status: "success", message: "Event retrived successfully", event: response })
     } catch (error) {
         return sendErrorResponse(error);

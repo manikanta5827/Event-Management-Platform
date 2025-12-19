@@ -1,6 +1,7 @@
 export enum EVENT_STATUS {
     PUBLISHED = "PUBLISHED",
-    CANCELLED = "CANCELLED"
+    CANCELLED = "CANCELLED",
+    EXPIRED = "EXPIRED"
 }
 
 export enum DATA_TYPE {
@@ -12,4 +13,10 @@ export enum DATA_TYPE {
 export enum USER_TYPE {
     ORGANISER = "ORGANISER",
     ATTENDEE = "ATTENDEE"
+}
+
+export enum APPROVAL_STATUS {
+    PENDING = "PENDING",
+    ACCEPTED = "ACCEPTED",
+    REJECTED = "REJECTED"
 }

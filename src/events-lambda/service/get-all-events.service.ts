@@ -3,9 +3,9 @@ import sendResponse from "../../shared/utils/success-response.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsDto } from "../dto/get-all-events.dto";
-import * as ddb from "../repository/ddb.repository";
-import { formatGetEventResponse } from "../helper/get-event-response.helper";
-import { getEventResponseType } from "../types/get-event-response.types";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import { formatEventRecord } from "../helper/format-event-record";
+import { eventRecordType } from "../types/event-record.types";
 
 const logger = baseLogger.createChild({
     serviceName: "get-all-events-service"
@@ -23,16 +23,16 @@ export const getAllEventsHandler = async (event: APIGatewayProxyEvent): Promise<
         }
 
         const { orgId } = requestPayload.data;
-        const { Items } = await ddb.queryEventsByOrgId(orgId);
+        const { Items } = await ddb.queryEventsByOrganiserId(orgId);
         logger.info(`${JSON.stringify(Items)}`);
 
         if (!Items || Items.length === 0) {
             return sendResponse(200, { status: "success", message: "No Events exist for this orgId" })
         }
 
-        let events: getEventResponseType[] = [];
+        let events: eventRecordType[] = [];
         Items.map(Item=>{
-            events.push(formatGetEventResponse(Item))
+            events.push(formatEventRecord(Item))
         })
         return sendResponse(200, { status: "success", message: "All events of organisation are retrived", events });
     } catch (error) {
