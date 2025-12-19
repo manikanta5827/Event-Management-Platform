@@ -57,7 +57,7 @@ export const userEventRegistration = async (event: APIGatewayProxyEvent): Promis
 
         // Join the user for the event
         // creating entry in db
-        const record = await ddb.createRegistrationForUser(eventId, attendeeId, attendeeName, eventRecord.organiserName);
+        await ddb.createRegistrationForUser(eventId, attendeeId, attendeeName, eventRecord.organiserName);
 
         // TODO :: send approval notification to admin
 
@@ -67,7 +67,7 @@ export const userEventRegistration = async (event: APIGatewayProxyEvent): Promis
         // let response = await ddb.getEventByEventIdAttendeeId(eventId, attendeeId);
         
         // const formattedData = formatRegistrationRecord(response.Item);
-        return sendResponse(201, { status: "success", message: "registration for the event is successful"});
+        return sendResponse(201, { status: "success", message: "registration for the event is successful" });
     } catch (error) {
         return sendErrorResponse(error);
     }
