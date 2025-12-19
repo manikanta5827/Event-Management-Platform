@@ -1,7 +1,7 @@
 import ddbClient from "../config/ddb.client";
 import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput } from '@aws-sdk/lib-dynamodb';
 import baseLogger from "../../../utils/logger.util";
-import { EVENT_STATUS, DATA_TYPE } from "../../../types/ddb-global-statics.types";
+import { EVENT_STATUS, DATA_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 
 const logger = baseLogger.createChild({
     serviceName: "ddb-repository"
@@ -64,12 +64,24 @@ export const queryEventByOrganiserIdEventName = async (organiserId: string, even
 }
 
 // main table
-export const getEvent = async (eventId: string, organiserId: string): Promise<GetCommandOutput> => {
+export const getEventByEventIdOrganiserId = async (eventId: string, organiserId: string): Promise<GetCommandOutput> => {
     const command = new GetCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Key: {
             PK: `EVENTID#${eventId}`,
             SK: `ORGANISERID#${organiserId}`
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
+export const getEventByEventIdAttendeeId = async (eventId: string, attendeeId: string): Promise<GetCommandOutput> => {
+    const command = new GetCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ATTENDEEID#${attendeeId}`
         }
     })
     return await ddbClient.send(command);
@@ -165,22 +177,21 @@ export const queryEventsByStatus = async (eventStatus: string): Promise<QueryCom
 }
 
 // main table
-// export const createRegistrationForUser = async(eventId: string, attendeeId: string, attendeeName: string, organiserName:string): Promise<PutCommandOutput> =>{
-//     const command = new PutCommand({
-//         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-//         Item: {
-//             PK: `EVENTID#${eventId}`,
-//             SK: `ATTENDEEID#${attendeeId}`,
-//             createdAt: new Date().toISOString(),
-//             updatedAt: new Date().toISOString(),
-//             organiserName: organiserName,
-//         eventName: eventName,
-//             lastNotified: null,
-//             dataType: DATA_TYPE.EVENT,
-//             eventStatus: EVENT_STATUS.PUBLISHED,
-//             placeOfVenue: placeOfVenue,
-//             timeOfVenue: timeOfVenue
-//         },
-//     })
-//     return await ddbClient.send(command);
-// }
+export const createRegistrationForUser = async(eventId: string, attendeeId: string, attendeeName: string, organiserName:string): Promise<PutCommandOutput> =>{
+    const command = new PutCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Item: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ATTENDEEID#${attendeeId}`,
+            GSI1PK: `ATTENDEEID#${attendeeId}`,
+            GSI1SK: APPROVAL_STATUS.PENDING,
+            attendeeName: attendeeName,
+            organiserName: organiserName,
+            dataType: DATA_TYPE.REGISTRATION,
+            approvalStatus: APPROVAL_STATUS.PENDING,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        },
+    })
+    return await ddbClient.send(command);
+}
