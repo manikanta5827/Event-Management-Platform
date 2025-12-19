@@ -1,5 +1,5 @@
 import ddbClient from "../config/ddb.client";
-import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
 import baseLogger from "../../../utils/logger.util";
 import { EVENT_STATUS, DATA_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 
@@ -12,6 +12,8 @@ const EVENT_MANAGEMENT_SINGLE_TABLE = process.env.EVENT_MANAGEMENT_SINGLE_TABLE;
 if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
+
+const MATERIALS = "MATERIALS";
 
 // main table
 export const createEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
@@ -235,4 +237,44 @@ export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryC
         }
     })
     return await ddbClient.send(command);
+}
+
+export const createMetadataObject = async (eventId: string, materialId: string, metadata: any): Promise<UpdateCommandOutput> => {
+    const params: UpdateCommandInput = {
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: { id: eventId },
+        UpdateExpression: "SET #mapAttr = if_not_exists(#mapAttr, :empty_map), #mapAttr.#objKey = :data",
+        ExpressionAttributeNames: {
+            "#mapAttr": MATERIALS,
+            "#objKey": materialId
+        },
+        ExpressionAttributeValues: {
+            ":empty_map": {},
+            ":data": metadata
+        },
+        ReturnValues: "UPDATED_NEW"
+    };
+
+    return await ddbClient.send(new UpdateCommand(params));
+}
+
+export const updateMetadataObject = async (eventId: string, materialId: string, fileSize: number, sourceIP: string): Promise<UpdateCommandOutput> => {
+    const params: UpdateCommandInput = {
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: { id: eventId },
+        UpdateExpression: "SET #mapAttr.#objKey.#fileSize = :val1 , #mapAttr.#objKey.#sourceIP = :val2",
+        ExpressionAttributeNames: {
+            "#mapAttr": MATERIALS,
+            "#objKey": materialId,
+            "#fileSize": "fileSize",
+            "#sourceIP": "sourceIP"
+        },
+        ExpressionAttributeValues: {
+            ":val1": fileSize,
+            ":val2": sourceIP
+        },
+        ReturnValues: "UPDATED_NEW"
+    };
+
+    return await ddbClient.send(new UpdateCommand(params));
 }
