@@ -190,7 +190,7 @@ export const queryEventsByStatus = async (eventStatus: string): Promise<QueryCom
 }
 
 // main table
-export const createRegistrationForUser = async(eventId: string, attendeeId: string, attendeeName: string, organiserName:string): Promise<PutCommandOutput> =>{
+export const createRegistrationForUser = async (eventId: string, attendeeId: string, attendeeName: string, organiserName: string): Promise<PutCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Item: {
@@ -205,6 +205,18 @@ export const createRegistrationForUser = async(eventId: string, attendeeId: stri
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         },
+    })
+    return await ddbClient.send(command);
+}
+
+export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        IndexName: 'GSI1_Table',
+        KeyConditionExpression: 'GSI1PK = :attendeeId',
+        ExpressionAttributeValues: {
+            ':attendeeId': `ATTENDEEID#${attendeeId}`
+        }
     })
     return await ddbClient.send(command);
 }
