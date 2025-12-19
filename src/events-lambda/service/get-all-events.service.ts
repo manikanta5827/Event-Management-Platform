@@ -3,7 +3,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsDto } from "../dto/get-all-events.dto";
-import * as ddb from "../repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { formatGetEventResponse } from "../helper/get-event-response.helper";
 import { getEventResponseType } from "../types/get-event-response.types";
 
@@ -23,7 +23,7 @@ export const getAllEventsHandler = async (event: APIGatewayProxyEvent): Promise<
         }
 
         const { orgId } = requestPayload.data;
-        const { Items } = await ddb.queryEventsByOrgId(orgId);
+        const { Items } = await ddb.queryEventsByOrganiserId(orgId);
         logger.info(`${JSON.stringify(Items)}`);
 
         if (!Items || Items.length === 0) {

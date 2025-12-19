@@ -3,7 +3,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
-import * as ddb from "../repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 

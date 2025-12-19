@@ -3,7 +3,7 @@ import baseLogger from "../../shared/utils/logger.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
-import * as ddb from "../repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { formatGetEventResponse } from "../helper/get-event-response.helper";
 
 const logger = baseLogger.createChild({
