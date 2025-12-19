@@ -151,6 +151,22 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
     return await ddbClient.send(command);
 }
 
+export const updateAttendeeRegistrationStatus = async (eventId: string, attendeeId: string, approvalStatus: APPROVAL_STATUS): Promise<UpdateCommandOutput> => {
+    const command = new UpdateCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `ATTENDEEID#${attendeeId}`
+        },
+        UpdateExpression: 'SET approvalStatus = :approvalStatus',
+        ExpressionAttributeValues: {
+            ':approvalStatus': approvalStatus
+        },
+        ReturnValues: "ALL_NEW"
+    })
+    return await ddbClient.send(command);
+}
+
 // main table
 export const deleteEvent = async (eventId: string, organiserId: string): Promise<DeleteCommandOutput> => {
     const command = new DeleteCommand({
