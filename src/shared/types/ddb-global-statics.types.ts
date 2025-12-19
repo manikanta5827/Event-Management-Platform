@@ -14,3 +14,9 @@ export enum USER_TYPE {
     ORGANISER = "ORGANISER",
     ATTENDEE = "ATTENDEE"
 }
+
+export enum APPROVAL_STATUS {
+    PENDING = "PENDING",
+    ACCEPTED = "ACCEPTED",
+    REJECTED = "REJECTED"
+}
