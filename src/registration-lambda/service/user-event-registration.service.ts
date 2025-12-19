@@ -26,7 +26,7 @@ export const userEventRegistration = async (event: APIGatewayProxyEvent): Promis
         const { eventId } = requestPayload.data;
 
         // get the event using event id
-        const { Items } = await ddb.queryEventByEventId(eventId);
+        const { Items } = await ddb.queryEventByEventIdAndOrganiser(eventId);
 
         // if not present then send 404 error
         if (!Items || Items.length == 0) {
