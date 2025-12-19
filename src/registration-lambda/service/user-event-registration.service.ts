@@ -12,7 +12,7 @@ import { formatEventRecord } from "../../events-lambda/helper/format-event-recor
 const logger = baseLogger.createChild({
     serviceName: "register-for-event-service"
 })
-export const userEventRegistration = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info('register for event triggered successfully');
         // validate path params

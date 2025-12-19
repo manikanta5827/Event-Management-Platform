@@ -11,7 +11,7 @@ const logger = baseLogger.createChild({
     serviceName: "get-all-events-by-status-service"
 })
 
-export const getAllEventsByStatus = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const getAllEventsByStatusHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info('get all events by status service triggered');
         // validate path params

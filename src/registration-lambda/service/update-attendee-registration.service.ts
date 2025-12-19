@@ -11,7 +11,7 @@ const logger = baseLogger.createChild({
     serviceName: "update-event-registration-service"
 });
 
-export const updateAttendeeRegistration = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info('update event registration service triggered');
         // validate query and path params

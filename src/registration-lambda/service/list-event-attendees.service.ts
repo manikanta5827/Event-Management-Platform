@@ -10,7 +10,7 @@ const logger = baseLogger.createChild({
     serviceName: "list-event-attendees-service"
 });
 
-export const listEventAttendees = async(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> =>{
+export const listEventAttendeesHandler = async(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> =>{
     try {
         logger.info("list event attendees service triggered");
         // validate path params
