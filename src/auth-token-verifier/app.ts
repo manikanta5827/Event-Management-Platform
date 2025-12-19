@@ -15,7 +15,7 @@ if (!AUTH_SECRET) {
 
 export const handler = async (event: APIGatewayTokenAuthorizerEvent): Promise<APIGatewayAuthorizerResult> => {
     try {
-        console.log("Auth Token Verifier Triggered", JSON.stringify(event));
+        logger.info("Auth Token Verifier Triggered", JSON.stringify(event));
 
         const token = event.authorizationToken.replace("Bearer ", "");
         const decoded = jwt.verify(token, AUTH_SECRET) as authTokenPayload;
