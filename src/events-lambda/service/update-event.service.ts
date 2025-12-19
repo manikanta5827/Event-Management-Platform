@@ -37,8 +37,8 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
 
-        // check if event was exist or not
-        const record = await ddb.getEvent(eventId, organiserId);
+        // check if event is exist with the organiserId
+        const record = await ddb.getEventByEventIdOrganiserId(eventId, organiserId);
 
         if (!record.Item) {
             return sendResponse(404, { status: "error", message: "Event not found" });
