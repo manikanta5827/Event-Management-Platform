@@ -4,7 +4,7 @@ import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { updateAttendeeRegistrationQueryParamsDto, updateAttendeeRegistrationPathParamsDto } from "../dto/update-attendee-registration.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
-import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 
 const logger = baseLogger.createChild({
@@ -32,14 +32,14 @@ export const updateAttendeeRegistration = async (event: APIGatewayProxyEvent): P
         const { eventId, userId } = pathParamsrequestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId: organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: _organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is Attendee or not
         if (userType != USER_TYPE.ORGANISER) {
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
 
-        // check if the event organiser and this triggered person are same
+        // check if event exist or not
         const { Items } = await ddb.queryEventByEventIdAndOrganiser(eventId);
 
         if (!Items || Items.length == 0) {
@@ -47,15 +47,27 @@ export const updateAttendeeRegistration = async (event: APIGatewayProxyEvent): P
         }
         logger.info(`Item :: ${JSON.stringify(Items[0])}`);
 
-        if (Items[0].organiserId != organiserId) {
-            return sendResponse(401, { status: "error", message: "Event organiser and triggered organiser are different, can't update the approval status" });
+        // check if event status is cancelled
+        if (Items[0].eventStatus === EVENT_STATUS.CANCELLED) {
+            return sendResponse(400, { status: "error", message: "Event is cancelled , can't updated the approval status of User" });
         }
+
+        // check if event is expired
+        if (Items[0].eventStatus === EVENT_STATUS.EXPIRED) {
+            return sendResponse(400, { status: "error", message: "Event is expired , can't updated the approval status of User" });
+        }
+
+        // check if the event organiser and this triggered person are same
+        // TODO :: Uncomment this when UserId is constant
+        // if (Items[0].organiserId != organiserId) {
+        //     return sendResponse(401, { status: "error", message: "Event organiser and triggered organiser are different, can't update the approval status" });
+        // }
 
         // update the status using eventId and attendeeId
         const data = await ddb.updateAttendeeRegistrationStatus(eventId, userId, approvalStatus);
         logger.info(`${JSON.stringify(data)}`);
 
-        return sendResponse(200, { status: 200, message: "Event registration status is updated successfully" });
+        return sendResponse(200, { status: 'success', message: "Event registration status is updated successfully" });
     } catch (error) {
         return sendErrorResponse(error);
     }
