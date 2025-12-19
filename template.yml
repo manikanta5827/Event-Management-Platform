@@ -32,9 +32,28 @@ Parameters:
   PreSignedUrlValidationTime:
     Type: Number
     Description: Validation time for pre signed url for uploading materials
-    Default: 3600
-    MinValue: 600
-    MaxValue: 36000
+    Default: 600
+    MinValue: 60
+    MaxValue: 3600
+  
+  ContentLengthRange:
+    Type: Number
+    Description: length of the file uploaded using pre signed url
+    Default: 10_000_000
+  
+  LambdaMemory:
+    Type: Number
+    Description: Lambda memory size
+    Default: 128
+    MinValue: 128
+    MaxValue: 10240
+  
+  LambdaEphemeralStorage:
+    Type: Number
+    Description: Lambda storage size
+    Default: 512
+    MinValue: 512
+    MaxValue: 10240
     
 # GLOBAL VARIABLES
 Globals:
@@ -42,6 +61,9 @@ Globals:
     Runtime: nodejs24.x
     Architectures:
       - arm64
+    MemorySize: !Ref LambdaMemory
+    EphemeralStorage:
+        Size: !Ref LambdaEphemeralStorage
     LoggingConfig:
       LogFormat: JSON
     Environment:
@@ -196,6 +218,7 @@ Resources:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
             BUCKET_NAME: !Ref MaterialsBucket
             PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
+            CONTENT_LENGTH_RANGE: !Ref ContentLengthRange
         Events:
           UploadMaterialApi:
             Type: Api
@@ -213,6 +236,35 @@ Resources:
           Sourcemap: true
           EntryPoints:
             - src/materials-lambda/app.ts 
+
+    # S3 invoke lambda
+    S3InvokeLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/s3-lambda-invoker/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          - DynamoDBWritePolicy:
+              TableName: !Ref EventManagementSingleTable
+        Environment:
+          Variables:
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+        Events:
+          FileUploadEvent:
+            Type: S3
+            Properties:
+              Bucket: !Ref MaterialsBucket
+              Events: S3.ObjectCreated:*
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/s3-lambda-invoker/app.ts
 
     # AUTH TOKEN ISSUER LAMBDA
     AuthTokenIssuerLambda:
