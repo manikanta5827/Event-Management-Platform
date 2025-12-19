@@ -64,8 +64,10 @@ export const userEventRegistration = async (event: APIGatewayProxyEvent): Promis
         // TODO :: send registration success notification to attendee
 
         // format the response
-        const formattedData = formatRegistrationRecord(record);
-        return sendResponse(201, { status: "success", message: "registration for the event is successful", registrationData: formattedData });
+        // let response = await ddb.getEventByEventIdAttendeeId(eventId, attendeeId);
+        
+        // const formattedData = formatRegistrationRecord(response.Item);
+        return sendResponse(201, { status: "success", message: "registration for the event is successful"});
     } catch (error) {
         return sendErrorResponse(error);
     }
