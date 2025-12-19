@@ -27,7 +27,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         const { eventId } = requestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId: _organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: _organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is Attendee or not
         if (userType != USER_TYPE.ORGANISER) {
@@ -57,8 +57,19 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
 
         // generate pre signed urls
         const materialId = generateRandomUUID();
-        const url = await generateUrl(eventId, materialId);
-        return sendResponse(200, { status: "success", message: "pre signed url generated", url: url });
+        const fileName = `events/EVENTID#${eventId}/materials/MATERIALID#${materialId}_${Date.now()} `;
+        const res = await generateUrl(fileName);
+        const metadata = {
+            fileName : fileName,
+            fileKey: materialId,
+            uploadedBy: organiserName,
+            timeStap: new Date().toISOString()
+        }
+        // uploading meta data will be handled by s3 trigger
+        const response = await ddb.createMetadataObject(eventId, materialId, metadata);
+        logger.info(`${JSON.stringify(response)}`);
+        
+        return sendResponse(200, { status: "success", message: "pre signed url generated", res: res });
     } catch (error) {
         return sendErrorResponse(error);
     }
