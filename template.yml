@@ -138,14 +138,14 @@ Resources:
               Method: post
               Auth:
                 Authorizer: AuthTokenVerifier
-          ListAllAttendeesApi:
+          ListAllAttendeesOfEventApi:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
               Path: /events/{eventId}/attendees
               Method: get
               Auth:
-                Authorizer: AuthTokenVerifier
+                Authorizer: NONE
           ListAllUserRegistrationsApi:
             Type: Api
             Properties:
@@ -153,7 +153,7 @@ Resources:
               Path: /users/{userId}/registrations
               Method: get
               Auth:
-                Authorizer: AuthTokenVerifier
+                Authorizer: NONE
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
