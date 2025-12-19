@@ -146,6 +146,14 @@ Resources:
               Method: get
               Auth:
                 Authorizer: AuthTokenVerifier
+          ListAllUserRegistrationsApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /users/{userId}/registrations
+              Method: get
+              Auth:
+                Authorizer: AuthTokenVerifier
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
