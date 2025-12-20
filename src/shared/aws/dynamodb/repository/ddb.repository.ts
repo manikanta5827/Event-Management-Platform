@@ -153,6 +153,7 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
     return await ddbClient.send(command);
 }
 
+// main table
 export const updateAttendeeRegistrationStatus = async (eventId: string, attendeeId: string, approvalStatus: APPROVAL_STATUS): Promise<UpdateCommandOutput> => {
     const command = new UpdateCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -239,42 +240,40 @@ export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryC
     return await ddbClient.send(command);
 }
 
-export const createMetadataObject = async (eventId: string, materialId: string, metadata: any): Promise<UpdateCommandOutput> => {
-    const params: UpdateCommandInput = {
+export const createMetadataObject = async (eventId: string, materialId: string, fileName: string, uploadedBy: string): Promise<UpdateCommandOutput> => {
+    const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-        Key: { id: eventId },
-        UpdateExpression: "SET #mapAttr = if_not_exists(#mapAttr, :empty_map), #mapAttr.#objKey = :data",
-        ExpressionAttributeNames: {
-            "#mapAttr": MATERIALS,
-            "#objKey": materialId
+        Item: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`,
+            fileName: fileName,
+            fileKey: materialId,
+            uploadedBy: uploadedBy,
+            dataType: DATA_TYPE.MATERIAL,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
         },
-        ExpressionAttributeValues: {
-            ":empty_map": {},
-            ":data": metadata
-        },
-        ReturnValues: "UPDATED_NEW"
-    };
-
-    return await ddbClient.send(new UpdateCommand(params));
+    })
+    return await ddbClient.send(command);
 }
 
 export const updateMetadataObject = async (eventId: string, materialId: string, fileSize: number, sourceIP: string): Promise<UpdateCommandOutput> => {
-    const params: UpdateCommandInput = {
+    const command = new UpdateCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-        Key: { id: eventId },
-        UpdateExpression: "SET #mapAttr.#objKey.#fileSize = :val1 , #mapAttr.#objKey.#sourceIP = :val2",
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`,
+        },
+        UpdateExpression: 'SET #fileSize = :fileSize , #sourceIP = :sourceIP',
         ExpressionAttributeNames: {
-            "#mapAttr": MATERIALS,
-            "#objKey": materialId,
-            "#fileSize": "fileSize",
-            "#sourceIP": "sourceIP"
+            '#fileSize': 'fileSize',
+            '#sourceIP' : 'sourceIP'
         },
         ExpressionAttributeValues: {
-            ":val1": fileSize,
-            ":val2": sourceIP
+            ':fileSize': fileSize,
+            ':sourceIP': sourceIP
         },
-        ReturnValues: "UPDATED_NEW"
-    };
-
-    return await ddbClient.send(new UpdateCommand(params));
+        ReturnValues: "ALL_NEW"
+    })
+    return await ddbClient.send(command);
 }
