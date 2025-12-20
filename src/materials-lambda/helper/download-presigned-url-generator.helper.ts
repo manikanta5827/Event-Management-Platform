@@ -13,7 +13,7 @@ if(!PRESIGNED_URL_VALIDATION_TIME) {
     throw new Error("PRESIGNED_URL_VALIDATION_TIME is not passed in env");
 }
 
-export const downloadPreSignedUrlGenerator = async (fileName: string): Promise<string> => {
-  const command = new GetObjectCommand({ Bucket: BUCKET_NAME, Key: fileName });
+export const downloadPreSignedUrlGenerator = async (objectPath: string): Promise<string> => {
+  const command = new GetObjectCommand({ Bucket: BUCKET_NAME, Key: objectPath });
   return await getSignedUrl(s3, command, { expiresIn: Number(PRESIGNED_URL_VALIDATION_TIME) });
 };
