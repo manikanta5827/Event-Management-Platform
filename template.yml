@@ -213,6 +213,8 @@ Resources:
               TableName: !Ref EventManagementSingleTable
           - S3WritePolicy:
               BucketName: !Ref MaterialsBucket
+          - S3ReadPolicy:
+              BucketName: !Ref MaterialsBucket
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
