@@ -4,7 +4,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getEventDto } from "../dto/get-event.dto";
 import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
-import { formatEventRecord } from "../helper/format-event-record";
+import { formatEventRecord } from "../helper/format-event-record.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "getEventService"

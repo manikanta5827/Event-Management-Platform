@@ -5,13 +5,13 @@ import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsByStatusDto } from "../dto/get-all-events-status.dto";
 import * as ddb from '../../shared/aws/dynamodb/repository/ddb.repository';
 import { eventRecordType } from "../types/event-record.types";
-import { formatEventRecord } from "../helper/format-event-record";
+import { formatEventRecord } from "../helper/format-event-record.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "get-all-events-by-status-service"
 })
 
-export const getAllEventsByStatus = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const getAllEventsByStatusHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info('get all events by status service triggered');
         // validate path params

@@ -1,5 +1,5 @@
 import ddbClient from "../config/ddb.client";
-import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
 import baseLogger from "../../../utils/logger.util";
 import { EVENT_STATUS, DATA_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 
@@ -12,6 +12,8 @@ const EVENT_MANAGEMENT_SINGLE_TABLE = process.env.EVENT_MANAGEMENT_SINGLE_TABLE;
 if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
+
+const MATERIALS = "MATERIALS";
 
 // main table
 export const createEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
@@ -151,6 +153,7 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
     return await ddbClient.send(command);
 }
 
+// main table
 export const updateAttendeeRegistrationStatus = async (eventId: string, attendeeId: string, approvalStatus: APPROVAL_STATUS): Promise<UpdateCommandOutput> => {
     const command = new UpdateCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -225,6 +228,7 @@ export const createRegistrationForUser = async (eventId: string, attendeeId: str
     return await ddbClient.send(command);
 }
 
+// GSI1_Table
 export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -232,6 +236,69 @@ export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryC
         KeyConditionExpression: 'GSI1PK = :attendeeId',
         ExpressionAttributeValues: {
             ':attendeeId': `ATTENDEEID#${attendeeId}`
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
+export const createMetadataObject = async (eventId: string, materialId: string, objectPath: string, uploadedBy: string): Promise<UpdateCommandOutput> => {
+    const command = new PutCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Item: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`,
+            objectPath: objectPath,
+            fileKey: materialId,
+            uploadedBy: uploadedBy,
+            dataType: DATA_TYPE.MATERIAL,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        },
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
+export const updateMetadataObject = async (eventId: string, materialId: string, fileSize: number, sourceIP: string): Promise<UpdateCommandOutput> => {
+    const command = new UpdateCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`,
+        },
+        UpdateExpression: 'SET #fileSize = :fileSize , #sourceIP = :sourceIP',
+        ExpressionAttributeNames: {
+            '#fileSize': 'fileSize',
+            '#sourceIP': 'sourceIP'
+        },
+        ExpressionAttributeValues: {
+            ':fileSize': fileSize,
+            ':sourceIP': sourceIP
+        },
+        ReturnValues: "ALL_NEW"
+    })
+    return await ddbClient.send(command);
+}
+
+export const queryMaterialsByEventId = async (eventId: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :materialId)',
+        ExpressionAttributeValues: {
+            ':eventId': `EVENTID#${eventId}`,
+            ':materialId': 'MATERIALID#'
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+export const getMaterialByEventIdAndMaterialId = async(eventId: string, materialId: string): Promise<GetCommandOutput> =>{
+    const command = new GetCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`
         }
     })
     return await ddbClient.send(command);

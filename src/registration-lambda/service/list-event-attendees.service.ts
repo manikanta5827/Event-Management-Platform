@@ -10,7 +10,7 @@ const logger = baseLogger.createChild({
     serviceName: "list-event-attendees-service"
 });
 
-export const listEventAttendees = async(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> =>{
+export const listEventAttendeesHandler = async(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> =>{
     try {
         logger.info("list event attendees service triggered");
         // validate path params
@@ -30,12 +30,12 @@ export const listEventAttendees = async(event: APIGatewayProxyEvent): Promise<AP
         }
         logger.info(`Item :: ${JSON.stringify(Items)}`);
 
-        let events: registrationRecordType[] = [];
+        let registrations: registrationRecordType[] = [];
         Items.map(Item=>{
-            events.push(formatRegistrationRecord(Item))
+            registrations.push(formatRegistrationRecord(Item))
         })
 
-        return sendResponse(200 , {status: "success", message: "All the attendees are listed successfully", events: events});
+        return sendResponse(200 , {status: "success", message: "All the attendees are listed successfully", events: registrations});
     } catch (error) {
         return sendErrorResponse(error);
     }

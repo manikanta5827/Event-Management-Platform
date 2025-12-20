@@ -5,7 +5,7 @@ import { getEventHandler } from './service/get-event.service';
 import { updateEventHandler } from './service/update-event.service';
 import { deleteEventHandler } from './service/delete-event.service';
 import { getAllEventsHandler } from './service/get-all-events.service';
-import { getAllEventsByStatus } from './service/get-all-events-status.service';
+import { getAllEventsByStatusHandler } from './service/get-all-events-status.service';
 
 const router = httpRouter([
   {
@@ -35,7 +35,7 @@ const router = httpRouter([
   {
     method: 'GET',
     path: '/events',
-    handler: getAllEventsByStatus
+    handler: getAllEventsByStatusHandler
   }
 ])
 

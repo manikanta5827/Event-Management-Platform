@@ -7,12 +7,12 @@ import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { formatRegistrationRecord } from "../helper/format-registration-record.helper";
-import { formatEventRecord } from "../../events-lambda/helper/format-event-record";
+import { formatEventRecord } from "../../events-lambda/helper/format-event-record.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "register-for-event-service"
 })
-export const userEventRegistration = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info('register for event triggered successfully');
         // validate path params

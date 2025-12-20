@@ -29,12 +29,41 @@ Parameters:
     Description: stage name for all resources
     Default: Dev
 
+  PreSignedUrlValidationTime:
+    Type: Number
+    Description: Validation time for pre signed url for uploading materials
+    Default: 600
+    MinValue: 60
+    MaxValue: 3600
+  
+  ContentLengthRange:
+    Type: Number
+    Description: length of the file uploaded using pre signed url
+    Default: 10_000_000
+  
+  LambdaMemory:
+    Type: Number
+    Description: Lambda memory size
+    Default: 128
+    MinValue: 128
+    MaxValue: 10240
+  
+  LambdaEphemeralStorage:
+    Type: Number
+    Description: Lambda storage size
+    Default: 512
+    MinValue: 512
+    MaxValue: 10240
+    
 # GLOBAL VARIABLES
 Globals:
   Function:
     Runtime: nodejs24.x
     Architectures:
       - arm64
+    MemorySize: !Ref LambdaMemory
+    EphemeralStorage:
+        Size: !Ref LambdaEphemeralStorage
     LoggingConfig:
       LogFormat: JSON
     Environment:
@@ -171,6 +200,90 @@ Resources:
           EntryPoints:
             - src/registration-lambda/app.ts
 
+    # MATERIALS LAMBDA
+    MaterialsLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/materials-lambda/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          - DynamoDBCrudPolicy:
+              TableName: !Ref EventManagementSingleTable
+          - S3WritePolicy:
+              BucketName: !Ref MaterialsBucket
+          - S3ReadPolicy:
+              BucketName: !Ref MaterialsBucket
+        Environment:
+          Variables:
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+            BUCKET_NAME: !Ref MaterialsBucket
+            PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
+            CONTENT_LENGTH_RANGE: !Ref ContentLengthRange
+        Events:
+          UploadMaterialApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /events/{eventId}/materials
+              Method: post
+              Auth:
+                Authorizer: AuthTokenVerifier
+          ListAllMaterialsApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /events/{eventId}/materials
+              Method: get
+              Auth:
+                Authorizer: NONE
+          GetMaterialApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /materials/{eventId}/{materialId}/download
+              Method: get
+              Auth:
+                Authorizer: NONE
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/materials-lambda/app.ts 
+
+    # S3 invoke lambda
+    S3InvokeLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/s3-lambda-invoker/app.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          - DynamoDBWritePolicy:
+              TableName: !Ref EventManagementSingleTable
+        Environment:
+          Variables:
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+        Events:
+          FileUploadEvent:
+            Type: S3
+            Properties:
+              Bucket: !Ref MaterialsBucket
+              Events: 's3:ObjectCreated:*'
+      Metadata:
+        BuildMethod: esbuild
+        BuildProperties:
+          Minify: false
+          Target: es2020
+          Sourcemap: true
+          EntryPoints:
+            - src/s3-lambda-invoker/app.ts
+
     # AUTH TOKEN ISSUER LAMBDA
     AuthTokenIssuerLambda:
       Type: AWS::Serverless::Function
@@ -222,6 +335,24 @@ Resources:
           Sourcemap: true
           EntryPoints:
             - src/auth-token-verifier/app.ts
+
+    # --- S3 Bucket
+    MaterialsBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        CorsConfiguration:
+          CorsRules:
+            - AllowedOrigins:
+                - "*"
+              AllowedMethods:
+                - POST
+                - GET
+                - HEAD
+              AllowedHeaders:
+                - "*"
+              ExposedHeaders:
+                - ETag
+              MaxAge: 3000
 
     # --- API GATEWAY
     # EVENTS API GATEWAY
