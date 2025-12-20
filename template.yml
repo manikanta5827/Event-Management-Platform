@@ -321,6 +321,20 @@ Resources:
     # --- S3 Bucket
     MaterialsBucket:
       Type: AWS::S3::Bucket
+      Properties:
+        CorsConfiguration:
+          CorsRules:
+            - AllowedOrigins:
+                - "*"
+              AllowedMethods:
+                - POST
+                - GET
+                - HEAD
+              AllowedHeaders:
+                - "*"
+              ExposedHeaders:
+                - ETag
+              MaxAge: 3000
 
     # --- API GATEWAY
     # EVENTS API GATEWAY
