@@ -4,7 +4,7 @@ export const formatEventRecord = (response: Record<string, any>): eventRecordTyp
     return {
         eventId: response.PK?.split('#')[1],
         eventName: response.eventName,
-        organiserId: response.SK?.split('#')[1],
+        organiserId: response.organiserId,
         organiserName: response.organiserName,
         eventStatus: response.status,
         placeOfVenue: response.placeOfVenue,
