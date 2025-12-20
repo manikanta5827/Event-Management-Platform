@@ -30,12 +30,12 @@ export const listEventAttendeesHandler = async(event: APIGatewayProxyEvent): Pro
         }
         logger.info(`Item :: ${JSON.stringify(Items)}`);
 
-        let events: registrationRecordType[] = [];
+        let registrations: registrationRecordType[] = [];
         Items.map(Item=>{
-            events.push(formatRegistrationRecord(Item))
+            registrations.push(formatRegistrationRecord(Item))
         })
 
-        return sendResponse(200 , {status: "success", message: "All the attendees are listed successfully", events: events});
+        return sendResponse(200 , {status: "success", message: "All the attendees are listed successfully", events: registrations});
     } catch (error) {
         return sendErrorResponse(error);
     }

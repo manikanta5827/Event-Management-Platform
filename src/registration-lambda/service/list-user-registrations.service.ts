@@ -30,11 +30,11 @@ export const listUserRegistrationsHandler = async (event: APIGatewayProxyEvent):
             return sendResponse(200, { status: "success", message: "User didn't join in any events" })
         }
 
-        let events: registrationRecordType[] = [];
+        let registrations: registrationRecordType[] = [];
         Items.map(Item => {
-            events.push(formatRegistrationRecord(Item))
+            registrations.push(formatRegistrationRecord(Item))
         })
-        return sendResponse(200, { status: "success", message: "All user registrations are fetched successfully", events });
+        return sendResponse(200, { status: "success", message: "All user registrations are fetched successfully", registrations });
     } catch (error) {
         return sendErrorResponse(error);
     }
