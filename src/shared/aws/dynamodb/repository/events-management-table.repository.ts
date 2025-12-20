@@ -2,6 +2,7 @@ import ddbClient from "../config/ddb.client";
 import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
 import baseLogger from "../../../utils/logger.util";
 import { EVENT_STATUS, ENTITY_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
+import { deleteMultipleObjects } from "../../s3/helper/delete-multiple-objects.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "ddb-repository"
@@ -13,7 +14,6 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
 
-const MATERIALS = "MATERIALS";
 
 // main table
 export const createEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
@@ -186,6 +186,14 @@ export const deleteEvent = async (eventId: string) => {
     const { Items } = await ddbClient.send(new QueryCommand(queryParams));
 
     if (!Items || Items.length === 0) return;
+
+    // collect all material ids
+    const materilIds = Items.map((item) => ({
+        Key: item.SK.split('#')[1]
+    }))
+
+    // delete s3 objects
+    await deleteMultipleObjects(materilIds);
 
     const deleteRequests = Items.map((item) => ({
         DeleteRequest: {
