@@ -242,13 +242,13 @@ export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryC
 }
 
 // main table
-export const createMetadataObject = async (eventId: string, materialId: string, fileName: string, uploadedBy: string): Promise<UpdateCommandOutput> => {
+export const createMetadataObject = async (eventId: string, materialId: string, objectPath: string, uploadedBy: string): Promise<UpdateCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Item: {
             PK: `EVENTID#${eventId}`,
             SK: `MATERIALID#${materialId}`,
-            fileName: fileName,
+            objectPath: objectPath,
             fileKey: materialId,
             uploadedBy: uploadedBy,
             dataType: DATA_TYPE.MATERIAL,

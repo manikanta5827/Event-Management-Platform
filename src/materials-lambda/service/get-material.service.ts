@@ -31,7 +31,7 @@ export const getMaterialHandler = async (event: APIGatewayProxyEvent): Promise<A
         }
 
         // generate presigned url for the file
-        const url = await downloadPreSignedUrlGenerator(Item.fileName);
+        const url = await downloadPreSignedUrlGenerator(Item.objectPath);
         logger.info('url :: ', url);
         return sendResponse(200, { status: "success", message: "Pre signed Url is generated to download the material", downloadUrl: url });
     } catch (error) {
