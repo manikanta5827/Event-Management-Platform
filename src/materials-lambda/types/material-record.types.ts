@@ -1,7 +1,7 @@
 
 export type materialRecordType = {
     eventId: string,
-    fileName: string,
+    fileKey: string,
     fileSize: string,
     createdAt: string,
 }
