@@ -3,7 +3,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { userEventRegistrationDto } from "../dto/user-event-registration.dto";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { formatRegistrationRecord } from "../helper/format-registration-record.helper";
@@ -36,8 +36,8 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
 
         const eventRecord = Items[0];
         // check if event is active or not
-        if (eventRecord.eventStatus === EVENT_STATUS.CANCELLED) {
-            return sendResponse(200, { status: "success", message: "Event is cancelled", event: formatEventRecord(eventRecord) });
+        if (eventRecord.eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(200, { status: "success", message: `Event is ${eventRecord.eventStatus} , can't register for the event`, event: formatEventRecord(eventRecord) });
         }
 
         // fetching user data from authorizer lambda

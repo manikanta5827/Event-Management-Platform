@@ -211,14 +211,12 @@ Resources:
           - AWSLambdaBasicExecutionRole
           - DynamoDBCrudPolicy:
               TableName: !Ref EventManagementSingleTable
-          - S3WritePolicy:
-              BucketName: !Ref MaterialsBucket
-          - S3ReadPolicy:
+          - S3CrudPolicy:
               BucketName: !Ref MaterialsBucket
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
-            BUCKET_NAME: !Ref MaterialsBucket
+            MATERIALS_BUCKET: !Ref MaterialsBucket
             PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
             CONTENT_LENGTH_RANGE: !Ref ContentLengthRange
         Events:
@@ -246,6 +244,14 @@ Resources:
               Method: get
               Auth:
                 Authorizer: NONE
+          DeleteMaterialApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /materials/{eventId}/{materialId}
+              Method: delete
+              Auth:
+                Authorizer: AuthTokenVerifier
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
@@ -295,15 +301,28 @@ Resources:
           Variables:
             AUTH_SECRET: !Ref AuthSecret
             AUTH_TOKEN_EXPIRES_IN: !Ref AuthTokenExpiresIn
+            AUTH_TABLE: !Ref AuthTable
         Policies:
           - AWSLambdaBasicExecutionRole
+          - DynamoDBWritePolicy:
+              TableName: !Ref AuthTable
+          - DynamoDBReadPolicy:
+              TableName: !Ref AuthTable
         Events:
-          GenerateAuthTokenApi:
+          CreateUserApi:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
-              Path: /generate-token
+              Path: /user/create
               Method: post
+              Auth:
+                Authorizer: NONE
+          LoginUserApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /user/login
+              Method: get
               Auth:
                 Authorizer: NONE
       Metadata:
@@ -327,6 +346,7 @@ Resources:
         Environment:
           Variables:
             AUTH_SECRET: !Ref AuthSecret
+            AUTH_TABLE: !Ref AuthTable
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
@@ -433,8 +453,40 @@ Resources:
             Projection:
               ProjectionType: ALL
 
+    # Auth Table
+    AuthTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: !Sub AuthTable-${Stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: PK
+            AttributeType: S
+          - AttributeName: GSI1PK
+            AttributeType: S
+        KeySchema:
+          - AttributeName: PK
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          # GSI-1
+          - IndexName: Auth_GSI1_Table
+            KeySchema:
+              - AttributeName: GSI1PK
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+
 Outputs:
   EventsManagementApiGate:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
     Value: !Sub "https://${EventsManagementApiGate}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
+  EventsManagementSingleTable:
+    Description: Events Management Single Table Dynamo DB
+    Value: !Ref EventManagementSingleTable
+  AuthTable:
+    Description: Auth table Dynamo DB
+    Value: !Ref AuthTable
+  MaterialsBucket:
+    Description: S3 Bucket responsible to store all the materials
+    Value: !Ref MaterialsBucket
 

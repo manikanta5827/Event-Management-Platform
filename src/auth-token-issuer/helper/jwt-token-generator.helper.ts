@@ -13,8 +13,8 @@ if (!AUTH_TOKEN_EXPIRES_IN) {
     throw new Error('AUTH_TOKEN_EXPIRES_IN is not passed in env');
 }
 
-export const generateAuthToken = (userId: string, userType: string, userName: string): string => {
-    const payload = { userType, userName, userId } as authTokenPayload;
+export const generateAuthToken = (userId: string, userType: string, userName: string, email: string): string => {
+    const payload = { userType, userName, userId, email } as authTokenPayload;
 
     return jwt.sign(payload, AUTH_SECRET, { expiresIn: AUTH_TOKEN_EXPIRES_IN as StringValue });
 }

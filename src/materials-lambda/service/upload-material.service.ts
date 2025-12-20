@@ -5,7 +5,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import { uploadMaterialPathParamsDto, uploadMaterialQueryParamsDto } from "../dto/upload-material.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE, EVENT_STATUS } from "../../shared/types/ddb-global-statics.types";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { uploadPreSignedUrlGenerator } from "../helper/upload-presigned-url-generator.helper";
 
 const logger = baseLogger.createChild({
@@ -40,7 +40,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         fileName = fileName.split(' ').join('_')
 
         // fetching user data from authorizer lambda
-        const { userId: _organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is Attendee or not
         if (userType != USER_TYPE.ORGANISER) {
@@ -58,15 +58,14 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
 
         const eventRecord = Items[0];
         // check if event is active or not
-        if (eventRecord.eventStatus === EVENT_STATUS.CANCELLED) {
-            return sendResponse(200, { status: "success", message: "Event is cancelled can't upload materials" });
+        if (eventRecord.eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(200, { status: "success", message: `Event is ${eventRecord.eventStatus} can't upload materials` });
         }
 
-        // TODO :: uncomment this when userId is constant
         // check if the events organiser and the current organiser are same
-        // if(eventRecord.organiserId != organiserId) {
-        //     return sendResponse(403, { status: "error", message: "Event's organiser and current organiser are different"});
-        // }
+        if(eventRecord.organiserId != organiserId) {
+            return sendResponse(403, { status: "error", message: "Event's organiser and current organiser are different"});
+        }
 
         // uploading meta data will be handled by s3 trigger
 

@@ -1,6 +1,6 @@
 import { APIGatewayProxyResult } from "aws-lambda";
 import baseLogger from "../shared/utils/logger.util";
-import * as ddb from "../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../shared/aws/dynamodb/repository/events-management-table.repository";
 import sendErrorResponse from "../shared/utils/failure-response.util";
 import sendResponse from "../shared/utils/success-response.util";
 

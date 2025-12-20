@@ -3,7 +3,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { getMaterialDto } from "../dto/get-material.dto";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { downloadPreSignedUrlGenerator } from "../helper/download-presigned-url-generator.helper";
 
 const logger = baseLogger.createChild({

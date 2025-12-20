@@ -3,7 +3,7 @@ import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { createEventDto } from "../dto/create-event.dto";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import generateRandomUUID from "../helper/uuid-generator.helper";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";

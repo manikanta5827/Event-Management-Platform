@@ -3,6 +3,7 @@ import httpRouter from '@middy/http-router'
 import { uploadMaterialHandler } from './service/upload-material.service';
 import { listMaterialsHandler } from './service/list-materials.service';
 import { getMaterialHandler } from './service/get-material.service';
+import { deleteMaterialHandler } from './service/delete-material.service';
 
 const router = httpRouter([
     {
@@ -19,6 +20,11 @@ const router = httpRouter([
         method: 'GET',
         path: '/materials/{eventId}/{materialId}/download',
         handler: getMaterialHandler
+    },
+    {
+        method: 'DELETE',
+        path: '/materials/{eventId}/{materialId}',
+        handler: deleteMaterialHandler
     }
 ])
 
