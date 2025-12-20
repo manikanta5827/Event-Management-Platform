@@ -216,7 +216,7 @@ Resources:
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
-            BUCKET_NAME: !Ref MaterialsBucket
+            MATERIALS_BUCKET: !Ref MaterialsBucket
             PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
             CONTENT_LENGTH_RANGE: !Ref ContentLengthRange
         Events:
@@ -475,8 +475,18 @@ Resources:
                 KeyType: HASH
             Projection:
               ProjectionType: ALL
+
 Outputs:
   EventsManagementApiGate:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
     Value: !Sub "https://${EventsManagementApiGate}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
+  EventsManagementSingleTable:
+    Description: Events Management Single Table Dynamo DB
+    Value: !Ref EventManagementSingleTable
+  AuthTable:
+    Description: Auth table Dynamo DB
+    Value: !Ref AuthTable
+  MaterialsBucket:
+    Description: S3 Bucket responsible to store all the materials
+    Value: !Ref MaterialsBucket
 
