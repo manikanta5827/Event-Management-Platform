@@ -236,6 +236,14 @@ Resources:
               Method: get
               Auth:
                 Authorizer: NONE
+          GetMaterialApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /materials/{eventId}/{materialId}/download
+              Method: get
+              Auth:
+                Authorizer: NONE
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
