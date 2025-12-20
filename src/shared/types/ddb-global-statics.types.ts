@@ -4,7 +4,7 @@ export enum EVENT_STATUS {
     EXPIRED = "EXPIRED"
 }
 
-export enum DATA_TYPE {
+export enum ENTITY_TYPE {
     EVENT = "EVENT",
     REGISTRATION = "REGISTRATION",
     MATERIAL = "MATERIAL"

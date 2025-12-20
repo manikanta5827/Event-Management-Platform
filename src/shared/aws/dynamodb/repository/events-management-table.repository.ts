@@ -1,7 +1,7 @@
 import ddbClient from "../config/ddb.client";
 import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
 import baseLogger from "../../../utils/logger.util";
-import { EVENT_STATUS, DATA_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
+import { EVENT_STATUS, ENTITY_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 
 const logger = baseLogger.createChild({
     serviceName: "ddb-repository"
@@ -26,10 +26,11 @@ export const createEvent = async (eventId: string, eventName: string, organiserI
             GSI1SK: eventName,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
+            organiserId: organiserId,
             organiserName: organiserName,
             eventName: eventName,
             lastNotified: null,
-            dataType: DATA_TYPE.EVENT,
+            dataType: ENTITY_TYPE.EVENT,
             eventStatus: EVENT_STATUS.PUBLISHED,
             placeOfVenue: placeOfVenue,
             timeOfVenue: timeOfVenue
@@ -199,7 +200,7 @@ export const deleteEvent = async (eventId: string) => {
         await ddbClient.send(
             new BatchWriteCommand({
                 RequestItems: {
-                    EVENT_MANAGEMENT_SINGLE_TABLE: chunk,
+                    [EVENT_MANAGEMENT_SINGLE_TABLE]: chunk,
                 },
             })
         );
@@ -243,7 +244,7 @@ export const createRegistrationForUser = async (eventId: string, attendeeId: str
             GSI1SK: APPROVAL_STATUS.PENDING,
             attendeeName: attendeeName,
             organiserName: organiserName,
-            dataType: DATA_TYPE.REGISTRATION,
+            dataType: ENTITY_TYPE.REGISTRATION,
             approvalStatus: APPROVAL_STATUS.PENDING,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -275,7 +276,7 @@ export const createMetadataObject = async (eventId: string, materialId: string, 
             objectPath: objectPath,
             fileKey: materialId,
             uploadedBy: uploadedBy,
-            dataType: DATA_TYPE.MATERIAL,
+            dataType: ENTITY_TYPE.MATERIAL,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         },
