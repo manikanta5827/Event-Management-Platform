@@ -1,6 +1,6 @@
 import { eventRecordType } from "../types/event-record.types"
 
-export const formatEventRecord =(response: Record<string, any>): eventRecordType =>{
+export const formatEventRecord = (response: Record<string, any>): eventRecordType => {
     return {
         eventId: response.PK?.split('#')[1],
         eventName: response.eventName,

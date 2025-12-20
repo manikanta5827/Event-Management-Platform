@@ -5,7 +5,7 @@ import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsByStatusDto } from "../dto/get-all-events-status.dto";
 import * as ddb from '../../shared/aws/dynamodb/repository/ddb.repository';
 import { eventRecordType } from "../types/event-record.types";
-import { formatEventRecord } from "../helper/format-event-record";
+import { formatEventRecord } from "../helper/format-event-record.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "get-all-events-by-status-service"
