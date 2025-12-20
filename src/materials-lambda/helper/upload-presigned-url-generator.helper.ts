@@ -1,7 +1,7 @@
-import { S3Client } from "@aws-sdk/client-s3";
+import { s3client } from "../../shared/aws/s3/config/s3Client.config";
 import { createPresignedPost, PresignedPost } from "@aws-sdk/s3-presigned-post";
 
-const s3 = new S3Client({ region: "ap-south-1" });
+
 const MATERIALS_BUCKET = process.env.MATERIALS_BUCKET;
 const PRESIGNED_URL_VALIDATION_TIME = process.env.PRESIGNED_URL_VALIDATION_TIME;
 const CONTENT_LENGTH_RANGE = process.env.CONTENT_LENGTH_RANGE;
@@ -18,7 +18,7 @@ if (!CONTENT_LENGTH_RANGE) {
 }
 
 export async function uploadPreSignedUrlGenerator(objectPath: string): Promise<PresignedPost> {
-    return await createPresignedPost(s3, {
+    return await createPresignedPost(s3client, {
         Bucket: MATERIALS_BUCKET as string,
         Key: objectPath,
         Conditions: [
