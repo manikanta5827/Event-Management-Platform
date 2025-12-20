@@ -36,8 +36,8 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
 
         const eventRecord = Items[0];
         // check if event is active or not
-        if (eventRecord.eventStatus === EVENT_STATUS.CANCELLED) {
-            return sendResponse(200, { status: "success", message: "Event is cancelled", event: formatEventRecord(eventRecord) });
+        if (eventRecord.eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(200, { status: "success", message: `Event is ${eventRecord.eventStatus} , can't register for the event`, event: formatEventRecord(eventRecord) });
         }
 
         // fetching user data from authorizer lambda

@@ -48,13 +48,8 @@ export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEv
         logger.info(`Item :: ${JSON.stringify(Items[0])}`);
 
         // check if event status is cancelled
-        if (Items[0].eventStatus === EVENT_STATUS.CANCELLED) {
-            return sendResponse(400, { status: "error", message: "Event is cancelled , can't updated the approval status of User" });
-        }
-
-        // check if event is expired
-        if (Items[0].eventStatus === EVENT_STATUS.EXPIRED) {
-            return sendResponse(400, { status: "error", message: "Event is expired , can't updated the approval status of User" });
+        if (Items[0].eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(400, { status: "error", message: `Event is ${Items[0].eventStatus} , can't updated the approval status of User` });
         }
 
         // check if the event organiser and this triggered person are same

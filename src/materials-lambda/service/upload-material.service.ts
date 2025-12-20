@@ -58,8 +58,8 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
 
         const eventRecord = Items[0];
         // check if event is active or not
-        if (eventRecord.eventStatus === EVENT_STATUS.CANCELLED) {
-            return sendResponse(200, { status: "success", message: "Event is cancelled can't upload materials" });
+        if (eventRecord.eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(200, { status: "success", message: `Event is ${eventRecord.eventStatus} can't upload materials` });
         }
 
         // TODO :: uncomment this when userId is constant

@@ -5,7 +5,7 @@ import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
 import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
-import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+import { USER_TYPE , EVENT_STATUS} from "../../shared/types/ddb-global-statics.types";
 
 const logger = baseLogger.createChild({
     serviceName: "deleteEventService"
@@ -33,11 +33,15 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
 
-        // check if event exist with that eventId and organiserId
-        const record = await ddb.getEventByEventIdOrganiserId(eventId, organiserId);
+        // get the event using eventId
+        const {Items} = await ddb.queryEventByEventIdAndOrganiser(eventId);
 
-        if (!record.Item) {
-            return sendResponse(404, { status: "error", message: "Event not found" });
+        if (!Items || Items.length === 0) {
+            return sendResponse(404, { status: "error", message: "No Event found with the eventId" });
+        }
+
+        if(Items[0].organiserId != organiserId) {
+            return sendResponse(403, {status: "error", message: "Event organiser and current organiser are not matching"});
         }
 
         // delete the event

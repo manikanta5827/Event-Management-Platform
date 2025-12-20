@@ -4,7 +4,7 @@ import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { updateEventDto } from "../dto/update-event.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
-import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 import * as ddb from '../../shared/aws/dynamodb/repository/ddb.repository';
 
 const logger = baseLogger.createChild({
@@ -37,11 +37,19 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
             return sendResponse(403, { status: "error", message: `only ${USER_TYPE.ORGANISER} can use this API` })
         }
 
-        // check if event is exist with the organiserId
-        const record = await ddb.getEventByEventIdOrganiserId(eventId, organiserId);
+        // get the event using eventId
+        const {Items} = await ddb.queryEventByEventIdAndOrganiser(eventId);
 
-        if (!record.Item) {
-            return sendResponse(404, { status: "error", message: "Event not found" });
+        if (!Items || Items.length === 0) {
+            return sendResponse(404, { status: "error", message: "No Event found with the eventId" });
+        }
+
+        if(Items[0].organiserId != organiserId) {
+            return sendResponse(403, {status: "error", message: "Event organiser and current organiser are not matching"});
+        }
+
+        if(Items[0].eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(400, {status: "error", message: `Event is ${Items[0].eventStatus}, can't do update operation on it`})
         }
 
         // update event with new data
