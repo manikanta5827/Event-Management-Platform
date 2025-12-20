@@ -228,6 +228,7 @@ export const createRegistrationForUser = async (eventId: string, attendeeId: str
     return await ddbClient.send(command);
 }
 
+// GSI1_Table
 export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryCommandOutput> => {
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -240,6 +241,7 @@ export const queryEventByAttendeeId = async (attendeeId: string): Promise<QueryC
     return await ddbClient.send(command);
 }
 
+// main table
 export const createMetadataObject = async (eventId: string, materialId: string, fileName: string, uploadedBy: string): Promise<UpdateCommandOutput> => {
     const command = new PutCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -257,6 +259,7 @@ export const createMetadataObject = async (eventId: string, materialId: string, 
     return await ddbClient.send(command);
 }
 
+// main table
 export const updateMetadataObject = async (eventId: string, materialId: string, fileSize: number, sourceIP: string): Promise<UpdateCommandOutput> => {
     const command = new UpdateCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
@@ -267,13 +270,25 @@ export const updateMetadataObject = async (eventId: string, materialId: string, 
         UpdateExpression: 'SET #fileSize = :fileSize , #sourceIP = :sourceIP',
         ExpressionAttributeNames: {
             '#fileSize': 'fileSize',
-            '#sourceIP' : 'sourceIP'
+            '#sourceIP': 'sourceIP'
         },
         ExpressionAttributeValues: {
             ':fileSize': fileSize,
             ':sourceIP': sourceIP
         },
         ReturnValues: "ALL_NEW"
+    })
+    return await ddbClient.send(command);
+}
+
+export const queryMaterialsByEventId = async (eventId: string): Promise<QueryCommandOutput> => {
+    const command = new QueryCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        KeyConditionExpression: 'PK = :eventId AND begins_with(SK, :materialId)',
+        ExpressionAttributeValues: {
+            ':eventId': `EVENTID#${eventId}`,
+            ':materialId': 'MATERIALID#'
+        }
     })
     return await ddbClient.send(command);
 }
