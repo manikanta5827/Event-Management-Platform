@@ -6,6 +6,7 @@ import { deleteMaterialDto } from "../dto/delete-material.dto";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+import { deleteObject } from "../../shared/aws/s3/helper/delete-object.helper";
 
 const logger = baseLogger.createChild({
     serviceName: "delete-material-service"
@@ -43,11 +44,10 @@ export const deleteMaterialHandler = async(event: APIGatewayProxyEvent):Promise<
 
         const eventRecord = Items[0];
 
-        // TODO :: uncomment this when userid is constant
         // check if the creator of event and current user are same
-        // if(eventRecord.organiserId != organiserId) {
-        //     return sendResponse(403, {status: "error", message: "Only event creator can delete the material"});
-        // }
+        if(eventRecord.organiserId != organiserId) {
+            return sendResponse(403, {status: "error", message: "Only event creator can delete the material"});
+        }
 
         // check material is there or not and delete it from db
         try {
@@ -58,7 +58,8 @@ export const deleteMaterialHandler = async(event: APIGatewayProxyEvent):Promise<
         }
 
         // delete from s3
-
+        await deleteObject(materialId);
+        
         return sendResponse(200, {status: "success", message: "Material deleted successfully"});
     } catch (error) {
         return sendErrorResponse(error);
