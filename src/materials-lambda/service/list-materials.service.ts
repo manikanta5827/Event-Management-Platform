@@ -3,7 +3,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { listMaterialsDto } from "../dto/list-materials.dto";
-import { queryMaterialsByEventId } from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
 import { formatMaterialRecord } from "../helper/format-material-record.helper";
 import { materialRecordType } from "../types/material-record.types";
 
@@ -25,7 +25,7 @@ export const listMaterialsHandler = async (event: APIGatewayProxyEvent): Promise
         const { eventId } = requestPayload.data;
 
         // fetch all materials from db using eventId
-        const { Items } = await queryMaterialsByEventId(eventId);
+        const { Items } = await ddb.queryMaterialsByEventId(eventId);
 
         // if not present then send 404 error
         if (!Items || Items.length == 0) {
