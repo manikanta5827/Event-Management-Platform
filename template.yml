@@ -228,6 +228,14 @@ Resources:
               Method: post
               Auth:
                 Authorizer: AuthTokenVerifier
+          ListAllMaterialsApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /events/{eventId}/materials
+              Method: get
+              Auth:
+                Authorizer: NONE
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
