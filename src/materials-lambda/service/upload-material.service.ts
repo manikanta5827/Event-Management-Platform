@@ -6,7 +6,7 @@ import { uploadMaterialDto } from "../dto/upload-material.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE, EVENT_STATUS } from "../../shared/types/ddb-global-statics.types";
 import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
-import { generateUrl } from "../helper/presigned-url-generator.helper";
+import { uploadPreSignedUrlGenerator } from "../helper/upload-presigned-url-generator.helper";
 import generateRandomUUID from "../../events-lambda/helper/uuid-generator.helper";
 
 const logger = baseLogger.createChild({
@@ -63,7 +63,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         logger.info(`${JSON.stringify(response)}`);
 
         // generating pre signed url
-        const res = await generateUrl(fileName);
+        const res = await uploadPreSignedUrlGenerator(fileName);
         return sendResponse(200, { status: "success", message: "pre signed url generated", res: res });
     } catch (error) {
         return sendErrorResponse(error);
