@@ -31,7 +31,7 @@ export const handler = async (event: any): Promise<APIGatewayProxyResult> => {
         }
 
         const eventId = fileName.split("EVENTID#")[1].split("/")[0];
-        const materialId = fileName.split("MATERIALID#")[1].split("_")[0];
+        const materialId = fileName.split("MATERIALID#")[1];
 
         const response = await ddb.updateMetadataObject(eventId, materialId, fileSize, sourceIPAddress);
         logger.info(`output :: ${JSON.stringify(response)}`);
