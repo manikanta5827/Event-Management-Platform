@@ -27,7 +27,7 @@ export const userLoginHandler = async (event: APIGatewayProxyEvent): Promise<API
         const {Items} = await getUserByEmail(email);
 
         if(!Items || Items.length === 0) {
-            return sendResponse(400, {status: "error", message: "Email doesn't exist"});
+            return sendResponse(404, {status: "error", message: "Email doesn't exist"});
         }
 
         const userName = Items[0].userName;
@@ -36,7 +36,7 @@ export const userLoginHandler = async (event: APIGatewayProxyEvent): Promise<API
 
         const authToken = generateAuthToken(userId, userType, userName, email);
         
-        return sendResponse(201, { status: "success", message: "Auth token created Successfully", userId : userId, authToken: authToken });
+        return sendResponse(200, { status: "success", message: "Auth token created Successfully", userId : userId, authToken: authToken });
     } catch (error) {
         return sendErrorResponse(error);
     }

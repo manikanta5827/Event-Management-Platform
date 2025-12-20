@@ -32,7 +32,7 @@ export const userRegistrationHandler =async(event: APIGatewayProxyEvent): Promis
 
         // create user
         await createUser(userId, userType, userName, email);
-        return sendResponse(200, {status: "success", message: "user created successfully"});
+        return sendResponse(201, {status: "success", message: "user created successfully"});
     } catch (error) {
         return sendErrorResponse(error);
     }
