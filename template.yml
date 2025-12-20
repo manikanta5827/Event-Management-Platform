@@ -309,12 +309,20 @@ Resources:
           - DynamoDBReadPolicy:
               TableName: !Ref AuthTable
         Events:
-          GenerateAuthTokenApi:
+          CreateUserApi:
             Type: Api
             Properties:
               RestApiId: !Ref EventsManagementApiGate
-              Path: /generate-token
+              Path: /user/create
               Method: post
+              Auth:
+                Authorizer: NONE
+          LoginUserApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /user/login
+              Method: get
               Auth:
                 Authorizer: NONE
       Metadata:
