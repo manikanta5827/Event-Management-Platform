@@ -1,5 +1,5 @@
 import ddbClient from "../config/ddb.client";
-import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
 import baseLogger from "../../../utils/logger.util";
 import { EVENT_STATUS, DATA_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 
@@ -171,16 +171,40 @@ export const updateAttendeeRegistrationStatus = async (eventId: string, attendee
 }
 
 // main table
-export const deleteEvent = async (eventId: string, organiserId: string): Promise<DeleteCommandOutput> => {
-    const command = new DeleteCommand({
+export const deleteEvent = async (eventId: string) => {
+    const pkValue = `EVENTID#${eventId}`;
+
+    const queryParams = {
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-        Key: {
-            PK: `EVENTID#${eventId}`,
-            SK: `ORGANISERID#${organiserId}`
-        }
-    })
-    return await ddbClient.send(command);
-}
+        KeyConditionExpression: "PK = :pk",
+        ExpressionAttributeValues: { ":pk": pkValue },
+        ProjectionExpression: "PK, SK",
+    };
+
+    // fetch all the records related to the event
+    const { Items } = await ddbClient.send(new QueryCommand(queryParams));
+
+    if (!Items || Items.length === 0) return;
+
+    const deleteRequests = Items.map((item) => ({
+        DeleteRequest: {
+            Key: { PK: item.PK, SK: item.SK },
+        },
+    }));
+
+    // batch delete the records
+    for (let i = 0; i < deleteRequests.length; i += 25) {
+        const chunk = deleteRequests.slice(i, i + 25);
+
+        await ddbClient.send(
+            new BatchWriteCommand({
+                RequestItems: {
+                    EVENT_MANAGEMENT_SINGLE_TABLE: chunk,
+                },
+            })
+        );
+    }
+};
 
 // using GSI1-table
 export const queryEventsByOrganiserId = async (organiserId: string): Promise<QueryCommandOutput> => {
@@ -293,8 +317,20 @@ export const queryMaterialsByEventId = async (eventId: string): Promise<QueryCom
     return await ddbClient.send(command);
 }
 
-export const getMaterialByEventIdAndMaterialId = async(eventId: string, materialId: string): Promise<GetCommandOutput> =>{
+export const getMaterialByEventIdAndMaterialId = async (eventId: string, materialId: string): Promise<GetCommandOutput> => {
     const command = new GetCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`
+        }
+    })
+    return await ddbClient.send(command);
+}
+
+// main table
+export const deleteMaterial = async (eventId: string, materialId: string): Promise<DeleteCommandOutput> => {
+    const command = new DeleteCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
         Key: {
             PK: `EVENTID#${eventId}`,
