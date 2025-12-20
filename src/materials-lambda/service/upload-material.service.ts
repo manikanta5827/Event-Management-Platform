@@ -57,7 +57,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
 
         // uploading meta data will be handled by s3 trigger
         const materialId = generateRandomUUID();
-        const fileName = `events/EVENTID#${eventId}/materials/MATERIALID#${materialId}_${Date.now()} `;
+        const fileName = `events/EVENTID#${eventId}/materials/MATERIALID#${materialId}_${Date.now()}`;
 
         const response = await ddb.createMetadataObject(eventId, materialId, fileName, organiserName);
         logger.info(`${JSON.stringify(response)}`);
