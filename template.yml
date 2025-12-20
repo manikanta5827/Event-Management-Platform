@@ -215,6 +215,8 @@ Resources:
               BucketName: !Ref MaterialsBucket
           - S3ReadPolicy:
               BucketName: !Ref MaterialsBucket
+          - S3DeleteObjectPolicy:
+              BucketName: !Ref MaterialsBucket
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
@@ -246,6 +248,14 @@ Resources:
               Method: get
               Auth:
                 Authorizer: NONE
+          DeleteMaterialApi:
+            Type: Api
+            Properties:
+              RestApiId: !Ref EventsManagementApiGate
+              Path: /materials/{eventId}/{materialId}
+              Method: delete
+              Auth:
+                Authorizer: AuthTokenVerifier
       Metadata:
         BuildMethod: esbuild
         BuildProperties:

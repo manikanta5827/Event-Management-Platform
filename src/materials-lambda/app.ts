@@ -19,6 +19,11 @@ const router = httpRouter([
         method: 'GET',
         path: '/materials/{eventId}/{materialId}/download',
         handler: getMaterialHandler
+    },
+    {
+        method: 'DELETE',
+        path: '/materials/{eventId}/{materialId}',
+        handler: getMaterialHandler
     }
 ])
 
