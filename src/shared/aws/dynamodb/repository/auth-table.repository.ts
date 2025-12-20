@@ -13,6 +13,7 @@ export const createUser = async(userId: string, userType: USER_TYPE, userName: s
         TableName: AUTH_TABLE,
         Item: {
             PK: `USERID#${userId}`,
+            userId,
             userType,
             userName,
             email,
