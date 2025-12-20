@@ -32,7 +32,7 @@ export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEv
         const { eventId, userId } = pathParamsrequestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId: _organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is Attendee or not
         if (userType != USER_TYPE.ORGANISER) {
@@ -53,10 +53,9 @@ export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEv
         }
 
         // check if the event organiser and this triggered person are same
-        // TODO :: Uncomment this when UserId is constant
-        // if (Items[0].organiserId != organiserId) {
-        //     return sendResponse(401, { status: "error", message: "Event organiser and triggered organiser are different, can't update the approval status" });
-        // }
+        if (Items[0].organiserId != organiserId) {
+            return sendResponse(401, { status: "error", message: "Event organiser and triggered organiser are different, can't update the approval status" });
+        }
 
         // update the status using eventId and attendeeId
         const data = await ddb.updateAttendeeRegistrationStatus(eventId, userId, approvalStatus);
