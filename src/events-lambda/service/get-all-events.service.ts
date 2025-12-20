@@ -3,7 +3,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsDto } from "../dto/get-all-events.dto";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { formatEventRecord } from "../helper/format-event-record.helper";
 import { eventRecordType } from "../types/event-record.types";
 

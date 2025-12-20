@@ -3,7 +3,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { listMaterialsDto } from "../dto/list-materials.dto";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { formatMaterialRecord } from "../helper/format-material-record.helper";
 import { materialRecordType } from "../types/material-record.types";
 

@@ -5,7 +5,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import { uploadMaterialPathParamsDto, uploadMaterialQueryParamsDto } from "../dto/upload-material.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE, EVENT_STATUS } from "../../shared/types/ddb-global-statics.types";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { uploadPreSignedUrlGenerator } from "../helper/upload-presigned-url-generator.helper";
 
 const logger = baseLogger.createChild({

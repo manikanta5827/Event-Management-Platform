@@ -5,7 +5,7 @@ import sendResponse from "../../shared/utils/success-response.util";
 import { updateAttendeeRegistrationQueryParamsDto, updateAttendeeRegistrationPathParamsDto } from "../dto/update-attendee-registration.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
-import * as ddb from "../../shared/aws/dynamodb/repository/ddb.repository";
+import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 
 const logger = baseLogger.createChild({
     serviceName: "update-event-registration-service"
