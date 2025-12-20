@@ -292,3 +292,14 @@ export const queryMaterialsByEventId = async (eventId: string): Promise<QueryCom
     })
     return await ddbClient.send(command);
 }
+
+export const getMaterialByEventIdAndMaterialId = async(eventId: string, materialId: string): Promise<GetCommandOutput> =>{
+    const command = new GetCommand({
+        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
+        Key: {
+            PK: `EVENTID#${eventId}`,
+            SK: `MATERIALID#${materialId}`
+        }
+    })
+    return await ddbClient.send(command);
+}
