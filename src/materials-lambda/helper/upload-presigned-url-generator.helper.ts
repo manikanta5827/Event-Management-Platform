@@ -18,7 +18,7 @@ if (!CONTENT_LENGTH_RANGE) {
 }
 
 // TODO :: use post presigned url for setting content length
-export async function generateUrl(fileName: string): Promise<PresignedPost> {
+export async function uploadPreSignedUrlGenerator(fileName: string): Promise<PresignedPost> {
     return await createPresignedPost(s3, {
         Bucket: BUCKET_NAME as string,
         Key: fileName,
