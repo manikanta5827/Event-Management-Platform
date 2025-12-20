@@ -301,8 +301,13 @@ Resources:
           Variables:
             AUTH_SECRET: !Ref AuthSecret
             AUTH_TOKEN_EXPIRES_IN: !Ref AuthTokenExpiresIn
+            AUTH_TABLE: !Ref AuthTable
         Policies:
           - AWSLambdaBasicExecutionRole
+          - DynamoDBWritePolicy:
+              TableName: !Ref AuthTable
+          - DynamoDBReadPolicy:
+              TableName: !Ref AuthTable
         Events:
           GenerateAuthTokenApi:
             Type: Api
@@ -333,6 +338,7 @@ Resources:
         Environment:
           Variables:
             AUTH_SECRET: !Ref AuthSecret
+            AUTH_TABLE: !Ref AuthTable
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
@@ -439,6 +445,28 @@ Resources:
             Projection:
               ProjectionType: ALL
 
+    # Auth Table
+    AuthTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: !Sub AuthTable-${Stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: PK
+            AttributeType: S
+          - AttributeName: GSI1PK
+            AttributeType: S
+        KeySchema:
+          - AttributeName: PK
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          # GSI-1
+          - IndexName: Auth_GSI1_Table
+            KeySchema:
+              - AttributeName: GSI1PK
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
 Outputs:
   EventsManagementApiGate:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
