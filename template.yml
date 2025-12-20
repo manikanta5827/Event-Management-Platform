@@ -256,7 +256,7 @@ Resources:
             Type: S3
             Properties:
               Bucket: !Ref MaterialsBucket
-              Events: S3.ObjectCreated:*
+              Events: 's3:ObjectCreated:*'
       Metadata:
         BuildMethod: esbuild
         BuildProperties:

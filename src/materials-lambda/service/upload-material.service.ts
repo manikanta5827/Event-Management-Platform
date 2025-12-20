@@ -46,7 +46,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         const eventRecord = Items[0];
         // check if event is active or not
         if (eventRecord.eventStatus === EVENT_STATUS.CANCELLED) {
-            return sendResponse(200, { status: "success", message: "Event is cancelled can't upload materials"});
+            return sendResponse(200, { status: "success", message: "Event is cancelled can't upload materials" });
         }
 
         // TODO :: uncomment this when userId is constant
@@ -55,20 +55,21 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         //     return sendResponse(403, { status: "error", message: "Event's organiser and current organiser are different"});
         // }
 
-        // generate pre signed urls
+        // uploading meta data will be handled by s3 trigger
         const materialId = generateRandomUUID();
         const fileName = `events/EVENTID#${eventId}/materials/MATERIALID#${materialId}_${Date.now()} `;
-        const res = await generateUrl(fileName);
         const metadata = {
-            fileName : fileName,
+            fileName: fileName,
             fileKey: materialId,
             uploadedBy: organiserName,
             timeStap: new Date().toISOString()
         }
-        // uploading meta data will be handled by s3 trigger
+
         const response = await ddb.createMetadataObject(eventId, materialId, metadata);
         logger.info(`${JSON.stringify(response)}`);
-        
+
+        // generating pre signed url
+        const res = await generateUrl(fileName);
         return sendResponse(200, { status: "success", message: "pre signed url generated", res: res });
     } catch (error) {
         return sendErrorResponse(error);
