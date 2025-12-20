@@ -41,7 +41,7 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
         }
 
         // delete the event
-        const response = await ddb.deleteEvent(eventId, organiserId);
+        const response = await ddb.deleteEvent(eventId);
         logger.info(`${JSON.stringify(response)}`);
         
         return sendResponse(200, { status: "success", message: "Event deleted successfully" });
