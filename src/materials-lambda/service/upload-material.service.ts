@@ -67,15 +67,14 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
             return sendResponse(403, { status: "error", message: "Event's organiser and current organiser are different"});
         }
 
-        // uploading meta data will be handled by s3 trigger
-
+        // saving meta data in db
         const materialId = `${Date.now()}_${fileName}`;
         const objectPath = `events/EVENTID#${eventId}/materials/MATERIALID#${materialId}`;
 
         const response = await ddb.createMetadataObject(eventId, materialId, objectPath, organiserName);
         logger.info(`${JSON.stringify(response)}`);
 
-        // generating pre signed url
+        // generating pre signed url for uploading material
         const res = await uploadPreSignedUrlGenerator(objectPath);
         return sendResponse(200, { status: "success", message: "pre signed url generated", res: res });
     } catch (error) {
