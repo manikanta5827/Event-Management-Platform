@@ -1,7 +1,10 @@
 import { registrationCreatedEvent } from "./service/registration-created-event.service";
 import { EVENT_BRIDGE_SOURCE, EVENT_BRIDGE_DETAIL_TYPE } from "../shared/types/event-bridge-global-statics.types";
+import { registrationApprovalStatusEvent } from "./service/registration-approval-status-event.service";
 
 type Handler = (event: any) => Promise<void>;
 export const handlers: Record<string, Handler> = {
-    [`${EVENT_BRIDGE_SOURCE.EVENT_MANAGEMENT_REGISTRATIONS}+${EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_CREATED}`]: registrationCreatedEvent
+    [`${EVENT_BRIDGE_SOURCE.EVENT_MANAGEMENT_REGISTRATIONS}+${EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_CREATED}`]: registrationCreatedEvent,
+    [`${EVENT_BRIDGE_SOURCE.EVENT_MANAGEMENT_REGISTRATIONS}+${EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_APPROVED}`]: registrationApprovalStatusEvent,
+    [`${EVENT_BRIDGE_SOURCE.EVENT_MANAGEMENT_REGISTRATIONS}+${EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_REJECTED}`]: registrationApprovalStatusEvent
 };
