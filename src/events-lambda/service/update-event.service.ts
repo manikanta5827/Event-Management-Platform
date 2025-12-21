@@ -65,9 +65,10 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
         // update event with new data
         const data = await ddb.updateEvent(eventId, organiserId, eventName, placeOfVenue, timeOfVenue, eventStatus);
         logger.info(`${JSON.stringify(data)}`);
-
+        
         // send event cancelled status to all attendees
-        if (eventRecord.eventStatus === EVENT_STATUS.CANCELLED) {
+        if (data.Attributes?.eventStatus === EVENT_STATUS.CANCELLED) {
+            logger.info("Sending event cancelled message")
             // fetch all the attendees
             const { Items } = await ddb.queryEventByEventIdAndAttendee(eventId);
 
