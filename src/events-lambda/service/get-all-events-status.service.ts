@@ -28,7 +28,7 @@ export const getAllEventsByStatusHandler = async (event: APIGatewayProxyEvent): 
         const { Items } = await ddb.queryEventsByStatus(status);
 
         if(!Items || Items.length ===0) {
-            return sendResponse(200, { status: "success", message: "No Events exist for this orgId" });
+            return sendResponse(200, { status: "success", message: "No Events exist for this status" });
         }
 
         let events: eventRecordType[] = [];
