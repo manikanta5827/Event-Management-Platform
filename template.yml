@@ -474,7 +474,8 @@ Resources:
           Schedule:
             Type: ScheduleV2
             Properties:
-              ScheduleExpression: rate(1 minute)
+              ScheduleExpression: cron(0 9 * * ? *)
+              State: ENABLED
               Input: '{"source": "cronjob", "detail-type": "every-day-9am"}'
       Metadata:
           BuildMethod: esbuild
