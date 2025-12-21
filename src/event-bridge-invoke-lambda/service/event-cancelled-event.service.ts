@@ -2,7 +2,7 @@ import { sendEmail } from "../../shared/aws/ses/helper/email-sender.helper";
 import baseLogger from "../../shared/utils/logger.util"
 import { eventCancelledEventType } from "../types/event-cancelled-event.types";
 const logger = baseLogger.createChild({
-    serviceName: "registration-created-event-service"
+    serviceName: "event-cancelled-event-service"
 })
 
 const MASTER_EMAIL = process.env.MASTER_EMAIL;
