@@ -1,5 +1,5 @@
 import { DeleteObjectCommand, S3ServiceException } from "@aws-sdk/client-s3";
-import { s3client } from "../config/s3Client.config";
+import { s3client } from "../config/s3.client";
 import baseLogger from "../../../utils/logger.util";
 const logger = baseLogger.createChild({
     serviceName: "delete-object-helper"

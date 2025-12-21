@@ -5,7 +5,7 @@ import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
-import { USER_TYPE , EVENT_STATUS} from "../../shared/types/ddb-global-statics.types";
+import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
 const logger = baseLogger.createChild({
     serviceName: "deleteEventService"
