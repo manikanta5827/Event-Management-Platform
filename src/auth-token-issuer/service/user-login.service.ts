@@ -4,7 +4,7 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { loginUserDto } from "../dto/login-user.dto";
 import { generateAuthToken } from "../helper/jwt-token-generator.helper";
-import { getUserByEmail } from "../../shared/aws/dynamodb/repository/auth-table.repository";
+import { getUserByEmail } from "../repository/user-login.repo";
 
 const logger = baseLogger.createChild({
     serviceName: "user login service"

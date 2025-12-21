@@ -4,8 +4,8 @@ import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { createUserDto } from "../dto/create-user.dto";
 import generateRandomUUID from "../../events-lambda/helper/uuid-generator.helper";
-import { getUserByEmail, createUser } from "../../shared/aws/dynamodb/repository/auth-table.repository";
-
+import { getUserByEmail } from "../repository/user-login.repo";
+import { createUser } from "../repository/user-registration.repo";
 
 const logger = baseLogger.createChild({
     serviceName: "user registration service"
