@@ -54,6 +54,11 @@ Parameters:
     Default: 512
     MinValue: 512
     MaxValue: 10240
+  
+  MasterEmail:
+    Type: String
+    Description: master email for sending emails
+    Default: manikanta.tummuri@antstack.io
     
 # GLOBAL VARIABLES
 Globals:
@@ -146,7 +151,7 @@ Resources:
             - src/events-lambda/app.ts
     
     # REGISTRATION LAMBDA
-    RegistrationLmabda:
+    RegistrationLambda:
       Type: AWS::Serverless::Function
       Properties:
         CodeUri: ./
@@ -156,6 +161,12 @@ Resources:
           - AWSLambdaBasicExecutionRole
           - DynamoDBCrudPolicy:
               TableName: !Ref EventManagementSingleTable
+          # Even bridge put events permission
+          - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
@@ -370,9 +381,16 @@ Resources:
           - AWSLambdaBasicExecutionRole
           - DynamoDBCrudPolicy:
               TableName: !Ref EventManagementSingleTable
+          - Statement:
+            - Effect: Allow
+              Action:
+                - ses:sendEmail
+                - ses:SendRawEmail
+              Resource: "*"
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+            MASTER_EMAIL: !Ref MasterEmail
         Events:
           # 1. Registration created rule
           RegistrationCreatedRule:
@@ -394,6 +412,16 @@ Resources:
                   - "event-management.registrations"
                 detail-type:
                   - "RegistrationApproved"
+          # 3. Registration rejected rule
+          RegistrationRejectedRule:
+            Type: EventBridgeRule
+            Properties:
+              EventBusName: !Ref CustomEventBus
+              Pattern:
+                source:
+                  - "event-management.registrations"
+                detail-type:
+                  - "RegistrationRejected"
 
       Metadata:
           BuildMethod: esbuild
