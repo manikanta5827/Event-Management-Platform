@@ -470,6 +470,12 @@ Resources:
                   - "event-management.all"
                 detail-type:
                   - "ServerBroke"
+          # cron job runs everyday on 9AM
+          Schedule:
+            Type: ScheduleV2
+            Properties:
+              ScheduleExpression: rate(1 minute)
+              Input: '{"source": "cronjob", "detail-type": "every-day-9am"}'
       Metadata:
           BuildMethod: esbuild
           BuildProperties:
