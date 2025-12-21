@@ -540,7 +540,7 @@ Resources:
             AttributeType: S
           - AttributeName: GSI1SK
             AttributeType: S
-          - AttributeName: dataType
+          - AttributeName: entityType
             AttributeType: S
           - AttributeName: timeOfVenue
             AttributeType: S
@@ -566,7 +566,7 @@ Resources:
           # GSI-2
           - IndexName: GSI2_Table
             KeySchema:
-              - AttributeName: dataType
+              - AttributeName: entityType
                 KeyType: HASH
               - AttributeName: timeOfVenue
                 KeyType: RANGE
