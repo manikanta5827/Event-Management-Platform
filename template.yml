@@ -88,10 +88,17 @@ Resources:
           - AWSLambdaBasicExecutionRole
           - DynamoDBCrudPolicy:
               TableName: !Ref EventManagementSingleTable
+          # Even bridge put events permission
+          - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
             MATERIALS_BUCKET: !Ref MaterialsBucket
+            EVENT_BUS_NAME: !Ref CustomEventBus
         Events:
           CreateEventApi:
             Type: Api
@@ -227,12 +234,19 @@ Resources:
               TableName: !Ref EventManagementSingleTable
           - S3CrudPolicy:
               BucketName: !Ref MaterialsBucket
+          # Even bridge put events permission
+          - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
             MATERIALS_BUCKET: !Ref MaterialsBucket
             PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
             CONTENT_LENGTH_RANGE: !Ref ContentLengthRange
+            EVENT_BUS_NAME: !Ref CustomEventBus
         Events:
           UploadMaterialApi:
             Type: Api
@@ -286,9 +300,16 @@ Resources:
           - AWSLambdaBasicExecutionRole
           - DynamoDBWritePolicy:
               TableName: !Ref EventManagementSingleTable
+          # Even bridge put events permission
+          - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+            EVENT_BUS_NAME: !Ref CustomEventBus
         Events:
           FileUploadEvent:
             Type: S3
@@ -316,12 +337,19 @@ Resources:
             AUTH_SECRET: !Ref AuthSecret
             AUTH_TOKEN_EXPIRES_IN: !Ref AuthTokenExpiresIn
             AUTH_TABLE: !Ref AuthTable
+            EVENT_BUS_NAME: !Ref CustomEventBus
         Policies:
           - AWSLambdaBasicExecutionRole
           - DynamoDBWritePolicy:
               TableName: !Ref AuthTable
           - DynamoDBReadPolicy:
               TableName: !Ref AuthTable
+          # Even bridge put events permission
+          - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
         Events:
           CreateUserApi:
             Type: Api
@@ -422,7 +450,33 @@ Resources:
                   - "event-management.registrations"
                 detail-type:
                   - "RegistrationRejected"
-
+          # 4. Event Cancelled rule
+          EventCancelledRule:
+            Type: EventBridgeRule
+            Properties:
+              EventBusName: !Ref CustomEventBus
+              Pattern:
+                source:
+                  - "event-management.events"
+                detail-type:
+                  - "EventCancelled"
+          # 5. Production Break rule
+          ProductionBreakRule:
+            Type: EventBridgeRule
+            Properties:
+              EventBusName: !Ref CustomEventBus
+              Pattern:
+                source:
+                  - "event-management.all"
+                detail-type:
+                  - "ServerBroke"
+          # cron job runs everyday on 9AM
+          Schedule:
+            Type: ScheduleV2
+            Properties:
+              ScheduleExpression: cron(0 9 * * ? *)
+              State: ENABLED
+              Input: '{"source": "cronjob", "detail-type": "every-day-9am"}'
       Metadata:
           BuildMethod: esbuild
           BuildProperties:
@@ -487,7 +541,7 @@ Resources:
             AttributeType: S
           - AttributeName: GSI1SK
             AttributeType: S
-          - AttributeName: dataType
+          - AttributeName: entityType
             AttributeType: S
           - AttributeName: timeOfVenue
             AttributeType: S
@@ -513,7 +567,7 @@ Resources:
           # GSI-2
           - IndexName: GSI2_Table
             KeySchema:
-              - AttributeName: dataType
+              - AttributeName: entityType
                 KeyType: HASH
               - AttributeName: timeOfVenue
                 KeyType: RANGE
@@ -558,6 +612,7 @@ Resources:
       Type: AWS::Events::EventBus
       Properties:
         Name: MyCustomEventBus
+
 Outputs:
   EventsManagementApiGate:
     Description: API Gateway endpoint URL for Dev stage for getting Events api

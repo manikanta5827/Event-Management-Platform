@@ -2,7 +2,7 @@ import { sendEmail } from "../../shared/aws/ses/helper/email-sender.helper";
 import baseLogger from "../../shared/utils/logger.util"
 import { registrationApprovalStatusType } from "../types/registration-approval-status-event.types";
 const logger = baseLogger.createChild({
-    serviceName: "registration-created-event-service"
+    serviceName: "registration-approval-status-service"
 })
 
 const MASTER_EMAIL = process.env.MASTER_EMAIL;

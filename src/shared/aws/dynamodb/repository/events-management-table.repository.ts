@@ -30,7 +30,7 @@ export const createEvent = async (eventId: string, eventName: string, organiserI
             organiserEmail: organiserEmail,
             eventName: eventName,
             lastNotified: null,
-            dataType: ENTITY_TYPE.EVENT,
+            entityType: ENTITY_TYPE.EVENT,
             eventStatus: EVENT_STATUS.PUBLISHED,
             placeOfVenue: placeOfVenue,
             timeOfVenue: timeOfVenue
@@ -119,18 +119,21 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
         if (prev === true) updateExpression += ' , ';
         updateExpression += ' placeOfVenue = :placeOfVenue ';
         ExpressionAttributeValues[':placeOfVenue'] = placeOfVenue;
+        prev = true;
     }
 
     if (timeOfVenue) {
         if (prev === true) updateExpression += ' , ';
         updateExpression += ' timeOfVenue = :timeOfVenue ';
         ExpressionAttributeValues[':timeOfVenue'] = timeOfVenue;
+        prev = true;
     }
 
     if (eventStatus) {
         if (prev === true) updateExpression += ' , ';
         updateExpression += ' eventStatus = :eventStatus ';
         ExpressionAttributeValues[':eventStatus'] = eventStatus;
+        prev = true;
     }
     
     // update 'updatedAt field
@@ -254,7 +257,7 @@ export const createRegistrationForUser = async (eventId: string, attendeeId: str
             attendeeId: attendeeId,
             attendeeEmail: attendeeEmail,
             organiserName: organiserName,
-            dataType: ENTITY_TYPE.REGISTRATION,
+            entityType: ENTITY_TYPE.REGISTRATION,
             approvalStatus: APPROVAL_STATUS.PENDING,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -286,7 +289,7 @@ export const createMetadataObject = async (eventId: string, materialId: string, 
             objectPath: objectPath,
             fileKey: materialId,
             uploadedBy: uploadedBy,
-            dataType: ENTITY_TYPE.MATERIAL,
+            entityType: ENTITY_TYPE.MATERIAL,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         },
