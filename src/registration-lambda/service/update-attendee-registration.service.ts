@@ -4,12 +4,19 @@ import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { updateAttendeeRegistrationQueryParamsDto, updateAttendeeRegistrationPathParamsDto } from "../dto/update-attendee-registration.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
-import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
+import { APPROVAL_STATUS, EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
-
+import { EVENT_BRIDGE_DETAIL_TYPE, EVENT_BRIDGE_SOURCE } from "../../shared/types/event-bridge-global-statics.types";
+import { putNewEvent } from "../../shared/aws/event-bridge/helper/put-event.helper";
 const logger = baseLogger.createChild({
     serviceName: "update-event-registration-service"
 });
+
+const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
+if (!EVENT_BUS_NAME) {
+    logger.error("EVENT_BUS_NAME is not passed in env");
+    throw new Error("EVENT_BUS_NAME is not passed in env");
+}
 
 export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -32,7 +39,7 @@ export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEv
         const { eventId, userId } = pathParamsrequestPayload.data;
 
         // fetching user data from authorizer lambda
-        const { userId: organiserId, userName: _organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: _organiserName, userType, email: organiserEmail } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is Attendee or not
         if (userType != USER_TYPE.ORGANISER) {
@@ -45,21 +52,39 @@ export const updateAttendeeRegistrationHandler = async (event: APIGatewayProxyEv
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
         }
-        logger.info(`Item :: ${JSON.stringify(Items[0])}`);
+        const eventRecord = Items[0];
+        logger.info(`Item :: ${JSON.stringify(eventRecord)}`);
 
         // check if event status is cancelled
-        if (Items[0].eventStatus != EVENT_STATUS.PUBLISHED) {
-            return sendResponse(400, { status: "error", message: `Event is ${Items[0].eventStatus} , can't updated the approval status of User` });
+        if (eventRecord.eventStatus != EVENT_STATUS.PUBLISHED) {
+            return sendResponse(400, { status: "error", message: `Event is ${eventRecord.eventStatus} , can't updated the approval status of User` });
         }
 
         // check if the event organiser and this triggered person are same
-        if (Items[0].organiserId != organiserId) {
+        if (eventRecord.organiserId != organiserId) {
             return sendResponse(401, { status: "error", message: "Event organiser and triggered organiser are different, can't update the approval status" });
         }
 
         // update the status using eventId and attendeeId
         const data = await ddb.updateAttendeeRegistrationStatus(eventId, userId, approvalStatus);
         logger.info(`${JSON.stringify(data)}`);
+        const Attributes = data.Attributes;
+
+        // send registration success notification to attendee
+        const eventBridgeEvent = {
+            Source: EVENT_BRIDGE_SOURCE.EVENT_MANAGEMENT_REGISTRATIONS,
+            DetailType: approvalStatus === APPROVAL_STATUS.ACCEPTED ?  EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_APPROVED : EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_REJECTED,
+            EventBusName: EVENT_BUS_NAME,
+            Detail: JSON.stringify({
+                eventId: eventId,
+                eventName: eventRecord.eventName,
+                attendeeName: Attributes?.attendeeName,
+                attendeeEmail: Attributes?.attendeeEmail,
+                approvalStatus: approvalStatus
+            })
+        };
+        logger.info(`event bridge event :: ${eventBridgeEvent}`)
+        await putNewEvent(eventBridgeEvent);
 
         return sendResponse(200, { status: 'success', message: "Event registration status is updated successfully" });
     } catch (error) {

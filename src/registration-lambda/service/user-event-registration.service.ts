@@ -11,12 +11,16 @@ import { formatEventRecord } from "../../events-lambda/helper/format-event-recor
 import { putNewEvent } from "../../shared/aws/event-bridge/helper/put-event.helper";
 import { EVENT_BRIDGE_SOURCE, EVENT_BRIDGE_DETAIL_TYPE } from "../../shared/types/event-bridge-global-statics.types";
 
-const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
-if(!EVENT_BUS_NAME) throw new Error("EVENT_BUS_NAME is not passed in env");
-
 const logger = baseLogger.createChild({
     serviceName: "register-for-event-service"
 })
+
+const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
+if (!EVENT_BUS_NAME) {
+    logger.error("EVENT_BUS_NAME is not passed in env");
+    throw new Error("EVENT_BUS_NAME is not passed in env");
+}
+
 export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
         logger.info('register for event triggered successfully');
@@ -46,7 +50,7 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
         }
 
         // fetching user data from authorizer lambda
-        const { userId: attendeeId, userName: attendeeName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: attendeeId, userName: attendeeName, userType, email: attendeeEmail } = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is Attendee or not
         if (userType != USER_TYPE.ATTENDEE) {
@@ -62,9 +66,8 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
 
         // Join the user for the event
         // creating entry in db
-        await ddb.createRegistrationForUser(eventId, attendeeId, attendeeName, eventRecord.organiserName);
-
-        // TODO :: send approval notification to admin
+        logger.info('creating entry in db');
+        await ddb.createRegistrationForUser(eventId, attendeeId, attendeeName, eventRecord.organiserName, attendeeEmail);
 
         // send registration success notification to attendee
         const eventBridgeEvent = {
@@ -73,13 +76,16 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
             EventBusName: EVENT_BUS_NAME,
             Detail: JSON.stringify({
                 eventId: eventId,
-                attendeeId: attendeeId,
                 eventName: eventRecord.eventName,
+                attendeeId: attendeeId,
+                attendeeName: attendeeName,
+                attendeeEmail: attendeeEmail,
+                organiserEmail: eventRecord.organiserEmail,
                 placeOfVenue: eventRecord.placeOfVenue,
                 timeOfVenue: eventRecord.timeOfVenue
             })
         };
-
+        logger.info(`event bridge event :: ${eventBridgeEvent}`)
         await putNewEvent(eventBridgeEvent);
 
         // format the response

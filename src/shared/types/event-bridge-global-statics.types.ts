@@ -4,5 +4,7 @@ export enum EVENT_BRIDGE_SOURCE {
 }
 
 export enum EVENT_BRIDGE_DETAIL_TYPE {
-    REGISTRATION_CREATED = "RegistrationCreated"
+    REGISTRATION_CREATED = "RegistrationCreated",
+    REGISTRATION_APPROVED = "RegistrationApproved",
+    REGISTRATION_REJECTED = "RegistrationRejected"
 }
