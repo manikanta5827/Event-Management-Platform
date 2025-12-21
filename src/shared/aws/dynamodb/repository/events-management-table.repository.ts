@@ -14,7 +14,6 @@ if (!EVENT_MANAGEMENT_SINGLE_TABLE) {
     throw new Error('EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env');
 }
 
-
 // main table
 export const createEvent = async (eventId: string, eventName: string, organiserId: string, organiserName: string, placeOfVenue: string, timeOfVenue: string): Promise<PutCommandOutput> => {
     const command = new PutCommand({
@@ -288,28 +287,6 @@ export const createMetadataObject = async (eventId: string, materialId: string, 
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         },
-    })
-    return await ddbClient.send(command);
-}
-
-// main table
-export const updateMetadataObject = async (eventId: string, materialId: string, fileSize: number, sourceIP: string): Promise<UpdateCommandOutput> => {
-    const command = new UpdateCommand({
-        TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
-        Key: {
-            PK: `EVENTID#${eventId}`,
-            SK: `MATERIALID#${materialId}`,
-        },
-        UpdateExpression: 'SET #fileSize = :fileSize , #sourceIP = :sourceIP',
-        ExpressionAttributeNames: {
-            '#fileSize': 'fileSize',
-            '#sourceIP': 'sourceIP'
-        },
-        ExpressionAttributeValues: {
-            ':fileSize': fileSize,
-            ':sourceIP': sourceIP
-        },
-        ReturnValues: "ALL_NEW"
     })
     return await ddbClient.send(command);
 }
