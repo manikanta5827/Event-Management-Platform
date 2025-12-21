@@ -158,6 +158,7 @@ Resources:
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+            EVENT_BUS_NAME: !Ref CustomEventBus
         Events:
           UserEventRegistrationApi:
             Type: Api
@@ -356,6 +357,51 @@ Resources:
           EntryPoints:
             - src/auth-token-verifier/app.ts
 
+    # Event Bridge Invoke Lambda
+    EventBridgeInvokeLambda:
+      Type: AWS::Serverless::Function
+      Properties:
+        CodeUri: ./
+        Handler: src/event-bridge-invoke-lambda/router.handler
+        Timeout: 3
+        Policies:
+          - AWSLambdaBasicExecutionRole
+          - DynamoDBCrudPolicy:
+              TableName: !Ref EventManagementSingleTable
+        Environment:
+          Variables:
+            EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+        Events:
+          # 1. Registration created rule
+          RegistrationCreatedRule:
+            Type: EventBridgeRule
+            Properties:
+              EventBusName: !Ref CustomEventBus
+              Pattern:
+                source:
+                  - "event-management.registrations"
+                detail-type:
+                  - "RegistrationCreated"
+          # 2. Registration approved rule
+          RegistrationApprovedRule:
+            Type: EventBridgeRule
+            Properties:
+              EventBusName: !Ref CustomEventBus
+              Pattern:
+                source:
+                  - "event-management.registrations"
+                detail-type:
+                  - "RegistrationApproved"
+
+      Metadata:
+          BuildMethod: esbuild
+          BuildProperties:
+            Minify: false
+            Target: es2020
+            Sourcemap: true
+            EntryPoints:
+              - src/event-bridge-invoke-lambda/router.ts 
+
     # --- S3 Bucket
     MaterialsBucket:
       Type: AWS::S3::Bucket
@@ -476,6 +522,12 @@ Resources:
             Projection:
               ProjectionType: ALL
 
+    # --- EVENT BRIDGE
+    # Custom event bus
+    CustomEventBus:
+      Type: AWS::Events::EventBus
+      Properties:
+        Name: MyCustomEventBus
 Outputs:
   EventsManagementApiGate:
     Description: API Gateway endpoint URL for Dev stage for getting Events api
