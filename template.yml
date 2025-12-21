@@ -86,6 +86,7 @@ Resources:
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+            MATERIALS_BUCKET: !Ref MaterialsBucket
         Events:
           CreateEventApi:
             Type: Api
@@ -159,6 +160,7 @@ Resources:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
             EVENT_BUS_NAME: !Ref CustomEventBus
+            MATERIALS_BUCKET: !Ref MaterialsBucket
         Events:
           UserEventRegistrationApi:
             Type: Api
