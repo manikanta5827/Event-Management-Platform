@@ -7,7 +7,10 @@ const logger = baseLogger.createChild({
 
 const MATERIALS_BUCKET = process.env.MATERIALS_BUCKET;
 
-if (!MATERIALS_BUCKET) throw new Error("MATERIALS_BUCKET is not passed in env");
+if (!MATERIALS_BUCKET) {
+    logger.error("MATERIALS_BUCKET is not passed in env");
+    throw new Error("MATERIALS_BUCKET is not passed in env");
+}
 
 type deletableObjectType = { Key: string }[];
 
