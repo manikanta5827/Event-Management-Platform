@@ -1,4 +1,4 @@
-import { s3client } from "../config/s3Client.config";
+import { s3client } from "../config/s3.client";
 import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import baseLogger from "../../../utils/logger.util";
 const logger = baseLogger.createChild({

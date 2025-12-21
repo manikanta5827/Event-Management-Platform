@@ -1,4 +1,4 @@
-import { s3client } from "../../shared/aws/s3/config/s3Client.config";
+import { s3client } from "../../shared/aws/s3/config/s3.client";
 import { createPresignedPost, PresignedPost } from "@aws-sdk/s3-presigned-post";
 
 
