@@ -119,18 +119,21 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
         if (prev === true) updateExpression += ' , ';
         updateExpression += ' placeOfVenue = :placeOfVenue ';
         ExpressionAttributeValues[':placeOfVenue'] = placeOfVenue;
+        prev = true;
     }
 
     if (timeOfVenue) {
         if (prev === true) updateExpression += ' , ';
         updateExpression += ' timeOfVenue = :timeOfVenue ';
         ExpressionAttributeValues[':timeOfVenue'] = timeOfVenue;
+        prev = true;
     }
 
     if (eventStatus) {
         if (prev === true) updateExpression += ' , ';
         updateExpression += ' eventStatus = :eventStatus ';
         ExpressionAttributeValues[':eventStatus'] = eventStatus;
+        prev = true;
     }
     
     // update 'updatedAt field
