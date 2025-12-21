@@ -88,10 +88,17 @@ Resources:
           - AWSLambdaBasicExecutionRole
           - DynamoDBCrudPolicy:
               TableName: !Ref EventManagementSingleTable
+                    # Even bridge put events permission
+          - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
         Environment:
           Variables:
             EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
             MATERIALS_BUCKET: !Ref MaterialsBucket
+            EVENT_BUS_NAME: !Ref CustomEventBus
         Events:
           CreateEventApi:
             Type: Api
@@ -422,7 +429,16 @@ Resources:
                   - "event-management.registrations"
                 detail-type:
                   - "RegistrationRejected"
-
+          # 4. Event Cancelled rule
+          EventCancelledRule:
+            Type: EventBridgeRule
+            Properties:
+              EventBusName: !Ref CustomEventBus
+              Pattern:
+                source:
+                  - "event-management.events"
+                detail-type:
+                  - "EventCancelled"
       Metadata:
           BuildMethod: esbuild
           BuildProperties:

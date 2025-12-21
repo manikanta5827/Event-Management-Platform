@@ -1,10 +1,12 @@
 
 export enum EVENT_BRIDGE_SOURCE {
     EVENT_MANAGEMENT_REGISTRATIONS = "event-management.registrations",
+    EVENT_MANAGEMENT_EVENTS = "event-management.events"
 }
 
 export enum EVENT_BRIDGE_DETAIL_TYPE {
     REGISTRATION_CREATED = "RegistrationCreated",
     REGISTRATION_APPROVED = "RegistrationApproved",
-    REGISTRATION_REJECTED = "RegistrationRejected"
+    REGISTRATION_REJECTED = "RegistrationRejected",
+    EVENT_CANCELLED = "EventCancelled"
 }
