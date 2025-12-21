@@ -8,6 +8,11 @@ import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.t
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { formatRegistrationRecord } from "../helper/format-registration-record.helper";
 import { formatEventRecord } from "../../events-lambda/helper/format-event-record.helper";
+import { putNewEvent } from "../../shared/aws/event-bridge/helper/put-event.helper";
+import { EVENT_BRIDGE_SOURCE, EVENT_BRIDGE_DETAIL_TYPE } from "../../shared/types/event-bridge-global-statics.types";
+
+const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
+if(!EVENT_BUS_NAME) throw new Error("EVENT_BUS_NAME is not passed in env");
 
 const logger = baseLogger.createChild({
     serviceName: "register-for-event-service"
@@ -61,11 +66,25 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
 
         // TODO :: send approval notification to admin
 
-        // TODO :: send registration success notification to attendee
+        // send registration success notification to attendee
+        const eventBridgeEvent = {
+            Source: EVENT_BRIDGE_SOURCE.EVENT_MANAGEMENT_REGISTRATIONS,
+            DetailType: EVENT_BRIDGE_DETAIL_TYPE.REGISTRATION_CREATED,
+            EventBusName: EVENT_BUS_NAME,
+            Detail: JSON.stringify({
+                eventId: eventId,
+                attendeeId: attendeeId,
+                eventName: eventRecord.eventName,
+                placeOfVenue: eventRecord.placeOfVenue,
+                timeOfVenue: eventRecord.timeOfVenue
+            })
+        };
+
+        await putNewEvent(eventBridgeEvent);
 
         // format the response
         // let response = await ddb.getEventByEventIdAttendeeId(eventId, attendeeId);
-        
+
         // const formattedData = formatRegistrationRecord(response.Item);
         return sendResponse(201, { status: "success", message: "registration for the event is successful" });
     } catch (error) {
