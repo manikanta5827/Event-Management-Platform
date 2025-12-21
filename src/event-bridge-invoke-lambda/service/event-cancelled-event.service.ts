@@ -14,7 +14,7 @@ if (!MASTER_EMAIL) {
 
 export const eventCancelledEvent = async (event: eventCancelledEventType): Promise<void> => {
     try {
-        logger.info("registration created event triggered");
+        logger.info("event cancelled event triggered");
 
         // logger.info(data);
         // let event: registrationCreatedEventType = JSON.parse(data);
