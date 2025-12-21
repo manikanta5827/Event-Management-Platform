@@ -31,7 +31,7 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         }
 
         // fetching user data from authorizer lambda
-        const { userId: organiserId, userName: organiserName, userType } = event.requestContext.authorizer as authTokenPayload;
+        const { userId: organiserId, userName: organiserName, userType , email: organiserEmail} = event.requestContext.authorizer as authTokenPayload;
 
         // check if user is organiser or not
         if (userType != USER_TYPE.ORGANISER) {
@@ -51,7 +51,7 @@ export const createNewEventHandler = async (event: APIGatewayProxyEvent): Promis
         const eventId = generateRandomUUID();
 
         // create event
-        const eventRecord = await ddb.createEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue);
+        const eventRecord = await ddb.createEvent(eventId, eventName, organiserId, organiserName, placeOfVenue, timeOfVenue, organiserEmail);
         logger.info(`${JSON.stringify(eventRecord)}`);
 
         return sendResponse(201, { status: "success", message: "Event created successfully", eventId : eventId })
