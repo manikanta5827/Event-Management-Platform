@@ -41,20 +41,6 @@ Parameters:
     Description: length of the file uploaded using pre signed url
     Default: 10_000_000
   
-  LambdaMemory:
-    Type: Number
-    Description: Lambda memory size
-    Default: 128
-    MinValue: 128
-    MaxValue: 10240
-  
-  LambdaEphemeralStorage:
-    Type: Number
-    Description: Lambda storage size
-    Default: 512
-    MinValue: 512
-    MaxValue: 10240
-  
   MasterEmail:
     Type: String
     Description: master email for sending emails
@@ -66,9 +52,9 @@ Globals:
     Runtime: nodejs24.x
     Architectures:
       - arm64
-    MemorySize: !Ref LambdaMemory
+    MemorySize: 128
     EphemeralStorage:
-        Size: !Ref LambdaEphemeralStorage
+        Size: 512
     LoggingConfig:
       LogFormat: JSON
     Environment:
@@ -460,16 +446,6 @@ Resources:
                   - "event-management.events"
                 detail-type:
                   - "EventCancelled"
-          # 5. Production Break rule
-          ProductionBreakRule:
-            Type: EventBridgeRule
-            Properties:
-              EventBusName: !Ref CustomEventBus
-              Pattern:
-                source:
-                  - "event-management.all"
-                detail-type:
-                  - "ServerBroke"
           # cron job runs everyday on 9AM
           Schedule:
             Type: ScheduleV2
@@ -522,7 +498,6 @@ Resources:
               Type: TOKEN
               Identity:
                 Header: Authorization
-                ValidationExpression: ^[Bb]earer [-0-9a-zA-z\.]*$
                 ReauthorizeEvery: 0
 
     # --- DYNAMODB TABLES
