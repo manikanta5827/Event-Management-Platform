@@ -1,43 +1,25 @@
-import middy from '@middy/core';
-import httpRouter from '@middy/http-router'
 import { createNewEventHandler } from './service/create-event.service';
 import { getEventHandler } from './service/get-event.service';
 import { updateEventHandler } from './service/update-event.service';
 import { deleteEventHandler } from './service/delete-event.service';
 import { getAllEventsHandler } from './service/get-all-events.service';
 import { getAllEventsByStatusHandler } from './service/get-all-events-status.service';
+import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 
-const router = httpRouter([
-  {
-    method: 'POST',
-    path: '/events',
-    handler: createNewEventHandler
-  }, {
-    method: 'GET',
-    path: '/events/{eventId}',
-    handler: getEventHandler
-  },
-  {
-    method: 'PUT',
-    path: '/events/{eventId}',
-    handler: updateEventHandler
-  },
-  {
-    method: 'DELETE',
-    path: '/events/{eventId}',
-    handler: deleteEventHandler
-  },
-  {
-    method: 'GET',
-    path: '/organizers/{orgId}/events',
-    handler: getAllEventsHandler
-  },
-  {
-    method: 'GET',
-    path: '/events',
-    handler: getAllEventsByStatusHandler
+export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
+  const path = event.requestContext.resourcePath;
+  const method = event.requestContext.httpMethod;
+
+  if (path === "/events" && method === "POST") return await createNewEventHandler(event);
+  if (path === "/events/{eventId}" && method === "GET") return await getEventHandler(event);
+  if (path === "/events/{eventId}" && method === "PUT") return await updateEventHandler(event);
+  if (path === "/events/{eventId}" && method === "DELETE") return await deleteEventHandler(event);
+  if (path === "/organizers/{orgId}/events" && method === "GET") return await getAllEventsHandler(event);
+  if (path === "/events" && method === "GET") return await getAllEventsByStatusHandler(event);
+
+  return {
+    statusCode: 500,
+    body: "Path not configured"
   }
-])
-
-export const handler = middy(router);
+}
 
