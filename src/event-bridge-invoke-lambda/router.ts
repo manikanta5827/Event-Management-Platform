@@ -1,9 +1,7 @@
 import { EventBridgeEvent } from "aws-lambda";
 import { handlers } from "./app";
 
-export const handler = async (
-    event: EventBridgeEvent<string, any>
-) => {
+export const handler = async (event: EventBridgeEvent<string, any>) => {
     const source = event["source"];
     const detailType = event["detail-type"];
 
