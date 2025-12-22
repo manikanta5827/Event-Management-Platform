@@ -1,5 +1,4 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
-import baseLogger from "../../shared/utils/logger.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { createUserDto } from "../dto/create-user.dto";
@@ -7,12 +6,10 @@ import generateRandomUUID from "../../events-lambda/helper/uuid-generator.helper
 import { getUserByEmail } from "../repository/user-login.repo";
 import { createUser } from "../repository/user-registration.repo";
 
-const logger = baseLogger.createChild({
-    serviceName: "user registration service"
-})
+
 export const userRegistrationHandler =async(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> =>{
     try {
-        logger.info("user registration service triggered");
+        console.log("user registration service triggered");
         const body = event.body ? JSON.parse(event.body as string) : {};
         const requestPayload = createUserDto.safeParse(body);
 

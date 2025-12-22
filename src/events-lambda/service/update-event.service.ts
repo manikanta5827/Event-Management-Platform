@@ -1,6 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { updateEventDto } from "../dto/update-event.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
@@ -8,21 +7,16 @@ import { EVENT_STATUS, USER_TYPE } from "../../shared/types/ddb-global-statics.t
 import * as ddb from '../../shared/aws/dynamodb/repository/events-management-table.repository';
 import { EVENT_BRIDGE_DETAIL_TYPE, EVENT_BRIDGE_SOURCE } from "../../shared/types/event-bridge-global-statics.types";
 import { putNewEvent } from "../../shared/aws/event-bridge/helper/put-event.helper";
-import { registrationRecordType } from "../../registration-lambda/types/registration-record.types";
-import { formatRegistrationRecord } from "../../registration-lambda/helper/format-registration-record.helper";
-const logger = baseLogger.createChild({
-    serviceName: "updateEventService"
-})
 
 const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
 if (!EVENT_BUS_NAME) {
-    logger.error("EVENT_BUS_NAME is not passed in env");
+    console.error("EVENT_BUS_NAME is not passed in env");
     throw new Error("EVENT_BUS_NAME is not passed in env");
 }
 
 export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("update event handler triggered");
+        console.log("update event handler triggered");
 
         // validate body data
         let body = event ? JSON.parse(event.body as string) : {};
@@ -64,18 +58,18 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
 
         // update event with new data
         const data = await ddb.updateEvent(eventId, organiserId, eventName, placeOfVenue, timeOfVenue, eventStatus);
-        logger.info(`${JSON.stringify(data)}`);
+        console.log(`${JSON.stringify(data)}`);
         
         // send event cancelled status to all attendees
         if (data.Attributes?.eventStatus === EVENT_STATUS.CANCELLED) {
-            logger.info("Sending event cancelled message")
+            console.log("Sending event cancelled message")
             // fetch all the attendees
             const { Items } = await ddb.queryEventByEventIdAndAttendee(eventId);
 
             if (!Items || Items.length == 0) {
                 return sendResponse(200, { status: "error", message: "No Attendees registered for event" })
             }
-            logger.info(`Item :: ${JSON.stringify(Items)}`);
+            console.log(`Item :: ${JSON.stringify(Items)}`);
 
             // collect only id,name,email of attendees
             let attendeeDetails: { attendeeId: string, attendeeName: string, attendeeEmail: string }[] = [];
@@ -97,7 +91,7 @@ export const updateEventHandler = async (event: APIGatewayProxyEvent): Promise<A
                     attendees: attendeeDetails
                 })
             };
-            logger.info(`event bridge event :: ${eventBridgeEvent}`)
+            console.log(`event bridge event :: ${eventBridgeEvent}`)
             await putNewEvent(eventBridgeEvent);
         }
 

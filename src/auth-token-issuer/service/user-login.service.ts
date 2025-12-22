@@ -1,19 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
-import baseLogger from "../../shared/utils/logger.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { loginUserDto } from "../dto/login-user.dto";
 import { generateAuthToken } from "../helper/jwt-token-generator.helper";
 import { getUserByEmail } from "../repository/user-login.repo";
 
-const logger = baseLogger.createChild({
-    serviceName: "user login service"
-})
-
 // This lambda is responsible for issuing auth token to organiser and attedee
 export const userLoginHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("auth token issuer triggered");
+        console.log("auth token issuer triggered");
         const queryParams = event.queryStringParameters ?? {};
 
         const requestPayload = loginUserDto.safeParse(queryParams);

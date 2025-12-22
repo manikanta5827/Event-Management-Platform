@@ -1,19 +1,15 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import { deleteEventDto } from "../dto/delete-event.dto";
 import sendResponse from "../../shared/utils/success-response.util";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 
-const logger = baseLogger.createChild({
-    serviceName: "deleteEventService"
-})
 
 export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("Delete event handler triggered");
+        console.log("Delete event handler triggered");
 
         // validate queryParams
         let pathParameters = event.pathParameters ?? {};
@@ -46,7 +42,7 @@ export const deleteEventHandler = async (event: APIGatewayProxyEvent): Promise<A
 
         // delete the event
         const response = await ddb.deleteEvent(eventId);
-        logger.info(`${JSON.stringify(response)}`);
+        console.log(`${JSON.stringify(response)}`);
         
         return sendResponse(200, { status: "success", message: "Event deleted successfully" });
     } catch (error) {

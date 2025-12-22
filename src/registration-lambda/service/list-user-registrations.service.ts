@@ -1,18 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { listUserRegistrationsDto } from "../dto/list-user-registrations.dto";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { registrationRecordType } from "../types/registration-record.types";
 import { formatRegistrationRecord } from "../helper/format-registration-record.helper";
-const logger = baseLogger.createChild({
-    serviceName: "list-event-attendees-service"
-});
 
 export const listUserRegistrationsHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info('list user registration is triggered');
+        console.log('list user registration is triggered');
         // validate path params
         const pathParameters = event.pathParameters ?? {};
 

@@ -1,12 +1,8 @@
 import ddbClient from "../config/ddb.client";
 import { GetCommand, GetCommandOutput, PutCommand, PutCommandOutput, QueryCommand, QueryCommandOutput, DeleteCommand, DeleteCommandOutput, UpdateCommand, UpdateCommandOutput, BatchWriteCommand } from '@aws-sdk/lib-dynamodb';
-import baseLogger from "../../../utils/logger.util";
 import { EVENT_STATUS, ENTITY_TYPE, APPROVAL_STATUS } from "../../../types/ddb-global-statics.types";
 import { deleteMultipleObjects } from "../../s3/helper/delete-multiple-objects.helper";
 
-const logger = baseLogger.createChild({
-    serviceName: "ddb-repository"
-})
 
 const EVENT_MANAGEMENT_SINGLE_TABLE = process.env.EVENT_MANAGEMENT_SINGLE_TABLE;
 
@@ -141,8 +137,8 @@ export const updateEvent = async (eventId: string, organiserId: string, eventNam
     updateExpression += ' updatedAt = :updatedAt ';
     ExpressionAttributeValues[':updatedAt'] = new Date().toISOString();
 
-    logger.info(updateExpression);
-    logger.info(`${JSON.stringify(ExpressionAttributeValues)}`);
+    console.log(updateExpression);
+    console.log(`${JSON.stringify(ExpressionAttributeValues)}`);
 
     const command = new UpdateCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,

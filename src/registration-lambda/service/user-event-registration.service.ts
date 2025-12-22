@@ -1,6 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { userEventRegistrationDto } from "../dto/user-event-registration.dto";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
@@ -11,19 +10,15 @@ import { formatEventRecord } from "../../events-lambda/helper/format-event-recor
 import { putNewEvent } from "../../shared/aws/event-bridge/helper/put-event.helper";
 import { EVENT_BRIDGE_SOURCE, EVENT_BRIDGE_DETAIL_TYPE } from "../../shared/types/event-bridge-global-statics.types";
 
-const logger = baseLogger.createChild({
-    serviceName: "register-for-event-service"
-})
-
 const EVENT_BUS_NAME = process.env.EVENT_BUS_NAME;
 if (!EVENT_BUS_NAME) {
-    logger.error("EVENT_BUS_NAME is not passed in env");
+    console.error("EVENT_BUS_NAME is not passed in env");
     throw new Error("EVENT_BUS_NAME is not passed in env");
 }
 
 export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info('register for event triggered successfully');
+        console.log('register for event triggered successfully');
         // validate path params
         const pathParameters = event.pathParameters ?? {};
 
@@ -41,7 +36,7 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
         }
-        logger.info(`Item :: ${JSON.stringify(Items[0])}`);
+        console.log(`Item :: ${JSON.stringify(Items[0])}`);
 
         const eventRecord = Items[0];
         // check if event is active or not
@@ -66,7 +61,7 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
 
         // Join the user for the event
         // creating entry in db
-        logger.info('creating entry in db');
+        console.log('creating entry in db');
         await ddb.createRegistrationForUser(eventId, attendeeId, attendeeName, eventRecord.organiserName, attendeeEmail);
 
         // send registration success notification to attendee
@@ -85,7 +80,7 @@ export const userEventRegistrationHandler = async (event: APIGatewayProxyEvent):
                 timeOfVenue: eventRecord.timeOfVenue
             })
         };
-        logger.info(`event bridge event :: ${eventBridgeEvent}`)
+        console.log(`event bridge event :: ${eventBridgeEvent}`)
         await putNewEvent(eventBridgeEvent);
 
         // format the response

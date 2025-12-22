@@ -1,6 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { deleteMaterialDto } from "../dto/delete-material.dto";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
@@ -8,13 +7,10 @@ import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
 import { USER_TYPE } from "../../shared/types/ddb-global-statics.types";
 import { deleteObject } from "../../shared/aws/s3/helper/delete-object.helper";
 
-const logger = baseLogger.createChild({
-    serviceName: "delete-material-service"
-})
 
 export const deleteMaterialHandler = async(event: APIGatewayProxyEvent):Promise<APIGatewayProxyResult> =>{
     try {
-        logger.info("delete material service is triggered");
+        console.log("delete material service is triggered");
         // validate path params
         const pathParameters = event.pathParameters ?? {};
 
@@ -40,7 +36,7 @@ export const deleteMaterialHandler = async(event: APIGatewayProxyEvent):Promise<
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
         }
-        logger.info(`Item :: ${JSON.stringify(Items[0])}`);
+        console.log(`Item :: ${JSON.stringify(Items[0])}`);
 
         const eventRecord = Items[0];
 
@@ -52,9 +48,9 @@ export const deleteMaterialHandler = async(event: APIGatewayProxyEvent):Promise<
         // check material is there or not and delete it from db
         try {
             const response = await ddb.deleteMaterial(eventId, materialId);
-            logger.info(`${JSON.stringify(response)}`);
+            console.log(`${JSON.stringify(response)}`);
         } catch (error: any) {
-            logger.error(error.message);
+            console.error(error.message);
         }
 
         // delete from s3

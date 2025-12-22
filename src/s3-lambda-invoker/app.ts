@@ -1,19 +1,14 @@
 import { APIGatewayProxyResult } from "aws-lambda";
-import baseLogger from "../shared/utils/logger.util";
 import sendErrorResponse from "../shared/utils/failure-response.util";
 import sendResponse from "../shared/utils/success-response.util";
 import { updateMaterialMetadata } from "./repository/update-metadata.repo";
-
-const logger = baseLogger.createChild({
-    serviceName: "s3-lambda-invoker"
-});
 
 /* 
 s3 will trigger the lambda with uploaded file details
 */
 export const handler = async (event: any): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("s3 lambda invoker triggered");
+        console.log("s3 lambda invoker triggered");
         const { requestParameters, s3 } = event.Records[0];
 
         const sourceIPAddress = requestParameters.sourceIPAddress;
@@ -34,10 +29,10 @@ export const handler = async (event: any): Promise<APIGatewayProxyResult> => {
         const materialId = fileName.split("MATERIALID#")[1];
 
         const response = await updateMaterialMetadata(eventId, materialId, fileSize, sourceIPAddress);
-        logger.info(`output :: ${JSON.stringify(response)}`);
+        console.log(`output :: ${JSON.stringify(response)}`);
         return sendResponse(200, { status: "success", message: "s3 upload trigger done" });
     } catch (error: any) {
-        logger.error(error.message);
+        console.error(error.message);
         return sendErrorResponse(error);
     }
 }

@@ -1,19 +1,15 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendResponse from "../../shared/utils/success-response.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsByStatusDto } from "../dto/get-all-events-status.dto";
 import * as ddb from '../../shared/aws/dynamodb/repository/events-management-table.repository';
 import { eventRecordType } from "../types/event-record.types";
 import { formatEventRecord } from "../helper/format-event-record.helper";
 
-const logger = baseLogger.createChild({
-    serviceName: "get-all-events-by-status-service"
-})
 
 export const getAllEventsByStatusHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info('get all events by status service triggered');
+        console.log('get all events by status service triggered');
         // validate path params
         const queryParameters = event.queryStringParameters ?? {};
 

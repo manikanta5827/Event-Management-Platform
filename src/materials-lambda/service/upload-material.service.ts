@@ -1,6 +1,5 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import sendResponse from "../../shared/utils/success-response.util";
 import { uploadMaterialPathParamsDto, uploadMaterialQueryParamsDto } from "../dto/upload-material.dto";
 import { authTokenPayload } from "../../shared/types/auth-token-payload.types";
@@ -8,13 +7,9 @@ import { USER_TYPE, EVENT_STATUS } from "../../shared/types/ddb-global-statics.t
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { uploadPreSignedUrlGenerator } from "../helper/upload-presigned-url-generator.helper";
 
-const logger = baseLogger.createChild({
-    serviceName: "upload-material-service"
-})
-
 export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info("upload material service is triggered");
+        console.log("upload material service is triggered");
         // validate path params
         const pathParameters = event.pathParameters ?? {};
         const queryParamters = event.queryStringParameters ?? {};
@@ -54,7 +49,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         if (!Items || Items.length == 0) {
             return sendResponse(404, { status: "error", message: "Event not found" })
         }
-        logger.info(`Item :: ${JSON.stringify(Items[0])}`);
+        console.log(`Item :: ${JSON.stringify(Items[0])}`);
 
         const eventRecord = Items[0];
         // check if event is active or not
@@ -72,7 +67,7 @@ export const uploadMaterialHandler = async (event: APIGatewayProxyEvent): Promis
         const objectPath = `events/EVENTID#${eventId}/materials/MATERIALID#${materialId}`;
 
         const response = await ddb.createMetadataObject(eventId, materialId, objectPath, organiserName);
-        logger.info(`${JSON.stringify(response)}`);
+        console.log(`${JSON.stringify(response)}`);
 
         // generating pre signed url for uploading material
         const res = await uploadPreSignedUrlGenerator(objectPath);

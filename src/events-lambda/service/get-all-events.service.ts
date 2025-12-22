@@ -1,19 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import sendResponse from "../../shared/utils/success-response.util";
 import sendErrorResponse from "../../shared/utils/failure-response.util";
-import baseLogger from "../../shared/utils/logger.util";
 import { getAllEventsDto } from "../dto/get-all-events.dto";
 import * as ddb from "../../shared/aws/dynamodb/repository/events-management-table.repository";
 import { formatEventRecord } from "../helper/format-event-record.helper";
 import { eventRecordType } from "../types/event-record.types";
 
-const logger = baseLogger.createChild({
-    serviceName: "get-all-events-service"
-})
-
 export const getAllEventsHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        logger.info('get all events service triggered');
+        console.log('get all events service triggered');
         // validate path params
         const pathParameters = event.pathParameters ?? {};
 
@@ -24,7 +19,7 @@ export const getAllEventsHandler = async (event: APIGatewayProxyEvent): Promise<
 
         const { orgId } = requestPayload.data;
         const { Items } = await ddb.queryEventsByOrganiserId(orgId);
-        logger.info(`${JSON.stringify(Items)}`);
+        console.log(`${JSON.stringify(Items)}`);
 
         if (!Items || Items.length === 0) {
             return sendResponse(200, { status: "success", message: "No Events exist for this orgId" })

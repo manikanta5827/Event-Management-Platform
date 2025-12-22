@@ -1,14 +1,10 @@
 import ddbClient from "../../shared/aws/dynamodb/config/ddb.client";
 import { QueryCommand, QueryCommandOutput } from "@aws-sdk/lib-dynamodb";
-import baseLogger from "../../shared/utils/logger.util";
-const logger = baseLogger.createChild({
-    serviceName: "every-day-cron-job-repo"
-})
 
 const EVENT_MANAGEMENT_SINGLE_TABLE = process.env.EVENT_MANAGEMENT_SINGLE_TABLE;
 
 if(!EVENT_MANAGEMENT_SINGLE_TABLE) {
-    logger.error("EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env");
+    console.error("EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env");
     throw new Error("EVENT_MANAGEMENT_SINGLE_TABLE is not passed in env");
 }
 
@@ -17,8 +13,8 @@ export const getAllEvents = async(): Promise<QueryCommandOutput> =>{
     const today = new Date().toISOString();
     const tommorow = new Date(new Date().setDate(new Date().getDate() + 1)).toISOString();
 
-    logger.info(`today :: ${today}`);
-    logger.info(`tomorrow :: ${tommorow}`);
+    console.log(`today :: ${today}`);
+    console.log(`tomorrow :: ${tommorow}`);
 
     const command = new QueryCommand({
         TableName: EVENT_MANAGEMENT_SINGLE_TABLE,
