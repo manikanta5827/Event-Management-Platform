@@ -137,7 +137,7 @@ Resources:
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
-          Minify: false
+          Minify: true
           Target: es2020
           Sourcemap: true
           External:
@@ -203,7 +203,7 @@ Resources:
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
-          Minify: false
+          Minify: true
           Target: es2020
           Sourcemap: true
           External:
@@ -273,7 +273,7 @@ Resources:
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
-          Minify: false
+          Minify: true
           Target: es2020
           Sourcemap: true
           External:
@@ -311,7 +311,7 @@ Resources:
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
-          Minify: false
+          Minify: true
           Target: es2020
           Sourcemap: true
           External:
@@ -364,7 +364,7 @@ Resources:
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
-          Minify: false
+          Minify: true
           Target: es2020
           Sourcemap: true
           External:
@@ -388,7 +388,7 @@ Resources:
       Metadata:
         BuildMethod: esbuild
         BuildProperties:
-          Minify: false
+          Minify: true
           Target: es2020
           Sourcemap: true
           External:
@@ -468,7 +468,7 @@ Resources:
       Metadata:
           BuildMethod: esbuild
           BuildProperties:
-            Minify: false
+            Minify: true
             Target: es2020
             Sourcemap: true
             External:
