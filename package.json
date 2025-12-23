@@ -30,7 +30,9 @@
   "scripts": {
     "build": "sam validate --lint && sam build --cached --parallel --build-in-source",
     "deploy": "sam deploy --no-confirm-changeset",
-    "delete": "aws cloudformation delete-stack --stack-name event-management-platform"
+    "delete": "aws cloudformation delete-stack --stack-name event-management-platform",
+    "sync-watch": "sam sync --watch",
+    "sync-code" : "sam sync --code"
   },
   "repository": {
     "type": "git",
