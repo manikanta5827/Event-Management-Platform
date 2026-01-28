@@ -92,8 +92,6 @@ Resources:
             RestApiId: !Ref EventsManagementApiGate
             Path: /events
             Method: post
-            Auth:
-              Authorizer: AuthTokenVerifier
         GetEventApi:
           Type: Api
           Properties:
@@ -108,16 +106,12 @@ Resources:
             RestApiId: !Ref EventsManagementApiGate
             Path: /events/{eventId}
             Method: put
-            Auth:
-              Authorizer: AuthTokenVerifier
         DeleteEventApi:
           Type: Api
           Properties:
             RestApiId: !Ref EventsManagementApiGate
             Path: /events/{eventId}
             Method: delete
-            Auth:
-              Authorizer: AuthTokenVerifier
         GetAllEventsOfOrganizerApi:
           Type: Api
           Properties:
@@ -137,7 +131,7 @@ Resources:
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
-        Minify: true
+        Minify: false
         Target: es2020
         Sourcemap: true
         External:
@@ -174,8 +168,6 @@ Resources:
             RestApiId: !Ref EventsManagementApiGate
             Path: /events/{eventId}/register
             Method: post
-            Auth:
-              Authorizer: AuthTokenVerifier
         ListAllAttendeesOfEventApi:
           Type: Api
           Properties:
@@ -198,8 +190,6 @@ Resources:
             RestApiId: !Ref EventsManagementApiGate
             Path: /registrations/{eventId}/{userId}
             Method: put
-            Auth:
-              Authorizer: AuthTokenVerifier
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
@@ -244,8 +234,6 @@ Resources:
             RestApiId: !Ref EventsManagementApiGate
             Path: /events/{eventId}/materials
             Method: post
-            Auth:
-              Authorizer: AuthTokenVerifier
         ListAllMaterialsApi:
           Type: Api
           Properties:
@@ -268,8 +256,6 @@ Resources:
             RestApiId: !Ref EventsManagementApiGate
             Path: /materials/{eventId}/{materialId}
             Method: delete
-            Auth:
-              Authorizer: AuthTokenVerifier
     Metadata:
       BuildMethod: esbuild
       BuildProperties:
