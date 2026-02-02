@@ -1,49 +1,608 @@
-AWSTemplateFormatVersion: "2010-09-09"
+AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: Event management platform template
 
+# PARAMETERS
+Parameters:
+  LogLevel:
+    Type: String
+    Description: log level for power tools logger
+    Default: INFO
+    AllowedValues:
+      - INFO
+      - WARN
+      - DEBUG
+      - WARN
+
+  AuthSecret:
+    Type: String
+    Description: auth secret for jwt token creation
+    Default: JWTSECRET9345
+
+  AuthTokenExpiresIn:
+    Type: String
+    Description: max time to live for jwt token issued
+    Default: 100h
+
+  Stage:
+    Type: String
+    Description: stage name for all resources
+    Default: Dev
+
+  PreSignedUrlValidationTime:
+    Type: Number
+    Description: Validation time for pre signed url for uploading materials
+    Default: 600
+    MinValue: 60
+    MaxValue: 3600
+
+  ContentLengthRange:
+    Type: Number
+    Description: length of the file uploaded using pre signed url
+    Default: 10000000
+
+  MasterEmail:
+    Type: String
+    Description: master email for sending emails
+    Default: manikanta.tummuri@antstack.io
+
+# GLOBAL VARIABLES
 Globals:
   Function:
-    Runtime: nodejs22.x
+    Runtime: nodejs24.x
     Architectures:
       - arm64
+    MemorySize: 128
+    EphemeralStorage:
+      Size: 512
     LoggingConfig:
       LogFormat: JSON
+    Environment:
+      Variables:
+        LOG_LEVEL: !Ref LogLevel
 
-Resources: 
-    # --- LAMBDA FUNCTIONS ---
-    # EVENTS LAMBDA
-    EventsLambda:
-      Type: AWS::Serverless::Function
-      Properties:
-        CodeUri: ./
-        Handler: src/events-lambda/app.handler
-        Timeout: 3
-        Policies:
-          - AWSLambdaBasicExecutionRole
-          # dynamo db write policy
-        Environment:
-          Variables:
-            LOG_LEVEL: "INFO"
-        Events:
-          CreateEventApi:
-            Type: Api
-            Properties:
-              RestApiId: !Ref EventsApi
-              Path: /events
-              Method: post
-      Metadata:
-        BuildMethod: esbuild
-        BuildProperties:
-          Minify: false
-          Target: es2020
-          Sourcemap: true
-          EntryPoints:
-            - src/events-lambda/app.ts
+Resources:
+  # --- LAMBDA FUNCTIONS
+  # EVENTS LAMBDA
+  EventsLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/events-lambda/app.handler
+      Timeout: 5
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EventManagementSingleTable
+        # Even bridge put events permission
+        - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
+      Environment:
+        Variables:
+          EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+          MATERIALS_BUCKET: !Ref MaterialsBucket
+          EVENT_BUS_NAME: !Ref CustomEventBus
+      Events:
+        CreateEventApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events
+            Method: post
+        GetEventApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}
+            Method: get
+            Auth:
+              Authorizer: NONE
+        UpdateEventApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}
+            Method: put
+        DeleteEventApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}
+            Method: delete
+        GetAllEventsOfOrganizerApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /organizers/{orgId}/events
+            Method: get
+            Auth:
+              Authorizer: NONE
+        GetAllEventsByStatusApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events
+            Method: get
+            Auth:
+              Authorizer: NONE
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: false
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/events-lambda/app.ts
 
-    # --- API GATEWAY ---
-    # EVENTS API GATEWAY
-    EventsApi:
-      Type: AWS::Serverless::Api
-      Properties:
-        StageName: Dev
+  # REGISTRATION LAMBDA
+  RegistrationLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/registration-lambda/app.handler
+      Timeout: 3
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EventManagementSingleTable
+        # Even bridge put events permission
+        - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
+      Environment:
+        Variables:
+          EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+          EVENT_BUS_NAME: !Ref CustomEventBus
+          MATERIALS_BUCKET: !Ref MaterialsBucket
+      Events:
+        UserEventRegistrationApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}/register
+            Method: post
+        ListAllAttendeesOfEventApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}/attendees
+            Method: get
+            Auth:
+              Authorizer: NONE
+        ListAllUserRegistrationsApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /users/{userId}/registrations
+            Method: get
+            Auth:
+              Authorizer: NONE
+        UpdateAttendeeRegistrationStatusApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /registrations/{eventId}/{userId}
+            Method: put
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/registration-lambda/app.ts
+
+  # MATERIALS LAMBDA
+  MaterialsLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/materials-lambda/app.handler
+      Timeout: 3
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EventManagementSingleTable
+        - S3CrudPolicy:
+            BucketName: !Ref MaterialsBucket
+        # Even bridge put events permission
+        - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
+      Environment:
+        Variables:
+          EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+          MATERIALS_BUCKET: !Ref MaterialsBucket
+          PRESIGNED_URL_VALIDATION_TIME: !Ref PreSignedUrlValidationTime
+          CONTENT_LENGTH_RANGE: !Ref ContentLengthRange
+          EVENT_BUS_NAME: !Ref CustomEventBus
+      Events:
+        UploadMaterialApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}/materials
+            Method: post
+        ListAllMaterialsApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /events/{eventId}/materials
+            Method: get
+            Auth:
+              Authorizer: NONE
+        GetMaterialApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /materials/{eventId}/{materialId}/download
+            Method: get
+            Auth:
+              Authorizer: NONE
+        DeleteMaterialApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /materials/{eventId}/{materialId}
+            Method: delete
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/materials-lambda/app.ts
+
+  # S3 invoke lambda
+  S3InvokeLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/s3-lambda-invoker/app.handler
+      Timeout: 3
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - DynamoDBWritePolicy:
+            TableName: !Ref EventManagementSingleTable
+        # Even bridge put events permission
+        - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
+      Environment:
+        Variables:
+          EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+      Events:
+        FileUploadEvent:
+          Type: S3
+          Properties:
+            Bucket: !Ref MaterialsBucket
+            Events: s3:ObjectCreated:*
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/s3-lambda-invoker/app.ts
+
+  # AUTH TOKEN ISSUER LAMBDA
+  AuthTokenIssuerLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/auth-token-issuer/app.handler
+      Timeout: 3
+      Environment:
+        Variables:
+          AUTH_SECRET: !Ref AuthSecret
+          AUTH_TOKEN_EXPIRES_IN: !Ref AuthTokenExpiresIn
+          AUTH_TABLE: !Ref AuthTable
+          EVENT_BUS_NAME: !Ref CustomEventBus
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - DynamoDBWritePolicy:
+            TableName: !Ref AuthTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AuthTable
+        # Even bridge put events permission
+        - Statement:
+            - Effect: Allow
+              Action:
+                - events:PutEvents
+              Resource: !GetAtt CustomEventBus.Arn
+      Events:
+        CreateUserApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /user/create
+            Method: post
+            Auth:
+              Authorizer: NONE
+        LoginUserApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref EventsManagementApiGate
+            Path: /user/login
+            Method: get
+            Auth:
+              Authorizer: NONE
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/auth-token-issuer/app.ts
+
+  # Auth Token Verifier lambda function
+  AuthTokenVerifierLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/auth-token-verifier/app.handler
+      Timeout: 3
+      Policies:
+        - AWSLambdaBasicExecutionRole
+      Environment:
+        Variables:
+          AUTH_SECRET: !Ref AuthSecret
+          AUTH_TABLE: !Ref AuthTable
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/auth-token-verifier/app.ts
+
+  # Event Bridge Invoke Lambda
+  EventBridgeInvokeLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src/event-bridge-invoke-lambda/router.handler
+      Timeout: 3
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EventManagementSingleTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - ses:sendEmail
+                - ses:SendRawEmail
+              Resource: '*'
+      Environment:
+        Variables:
+          EVENT_MANAGEMENT_SINGLE_TABLE: !Ref EventManagementSingleTable
+          MASTER_EMAIL: !Ref MasterEmail
+      Events:
+        # 1. Registration created rule
+        RegistrationCreatedRule:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref CustomEventBus
+            Pattern:
+              source:
+                - event-management.registrations
+              detail-type:
+                - RegistrationCreated
+        # 2. Registration approved rule
+        RegistrationApprovedRule:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref CustomEventBus
+            Pattern:
+              source:
+                - event-management.registrations
+              detail-type:
+                - RegistrationApproved
+        # 3. Registration rejected rule
+        RegistrationRejectedRule:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref CustomEventBus
+            Pattern:
+              source:
+                - event-management.registrations
+              detail-type:
+                - RegistrationRejected
+        # 4. Event Cancelled rule
+        EventCancelledRule:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref CustomEventBus
+            Pattern:
+              source:
+                - event-management.events
+              detail-type:
+                - EventCancelled
+        # cron job runs everyday on 9AM
+        Schedule:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 9 * * ? *)
+            State: ENABLED
+            Input: '{"source": "cronjob", "detail-type": "every-day-9am"}'
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Minify: true
+        Target: es2020
+        Sourcemap: true
+        External:
+          - '@aws-sdk/*'
+        EntryPoints:
+          - src/event-bridge-invoke-lambda/router.ts
+
+  # --- S3 Bucket
+  MaterialsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins:
+              - '*'
+            AllowedMethods:
+              - POST
+              - GET
+              - HEAD
+            AllowedHeaders:
+              - '*'
+            ExposedHeaders:
+              - ETag
+            MaxAge: 3000
+
+  # --- API GATEWAY
+  # EVENTS API GATEWAY
+  EventsManagementApiGate:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref Stage
+      Cors:
+        AllowOrigin: '''*'''
+        AllowHeaders: '''Content-Type,Authorization'''
+        AllowMethods: '''GET,POST,OPTIONS'''
+      Auth:
+        DefaultAuthorizer: AuthTokenVerifier
+        Authorizers:
+          AuthTokenVerifier:
+            FunctionArn: !GetAtt AuthTokenVerifierLambda.Arn
+            Type: TOKEN
+            Identity:
+              Header: Authorization
+              ReauthorizeEvery: 0
+
+  # --- DYNAMODB TABLES
+  # EVENT MANAGEMENT SINGLE TABLE
+  EventManagementSingleTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub EventManagementSingleTable-${Stage}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+        - AttributeName: entityType
+          AttributeType: S
+        - AttributeName: timeOfVenue
+          AttributeType: S
+        - AttributeName: eventStatus
+          AttributeType: S
+
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+
+      GlobalSecondaryIndexes:
+        # GSI-1
+        - IndexName: GSI1_Table
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        # GSI-2
+        - IndexName: GSI2_Table
+          KeySchema:
+            - AttributeName: entityType
+              KeyType: HASH
+            - AttributeName: timeOfVenue
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        # GSI-2
+        - IndexName: GSI3_Table
+          KeySchema:
+            - AttributeName: eventStatus
+              KeyType: HASH
+            - AttributeName: timeOfVenue
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # Auth Table
+  AuthTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub AuthTable-${Stage}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        # GSI-1
+        - IndexName: Auth_GSI1_Table
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  # --- EVENT BRIDGE
+  # Custom event bus
+  CustomEventBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: MyCustomEventBus
+  EventRule:
+    Type: AWS::Events::Rule
+    Properties:
+      EventPattern:
+        source:
+          - aws.health
+
+Outputs:
+  EventsManagementApiGate:
+    Description: API Gateway endpoint URL for Dev stage for getting Events api
+    Value: !Sub https://${EventsManagementApiGate}.execute-api.${AWS::Region}.amazonaws.com/${Stage}
+  EventsManagementSingleTable:
+    Description: Events Management Single Table Dynamo DB
+    Value: !Ref EventManagementSingleTable
+  AuthTable:
+    Description: Auth table Dynamo DB
+    Value: !Ref AuthTable
+  MaterialsBucket:
+    Description: S3 Bucket responsible to store all the materials
+    Value: !Ref MaterialsBucket

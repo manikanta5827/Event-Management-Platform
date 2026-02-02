@@ -1,15 +1,23 @@
 {
   "compilerOptions": {
-    "target": "es2020",
+    "lib": ["es2022"],
+    "target": "es2022",
     "strict": true,
-    "preserveConstEnums": true,
     "noEmit": true,
-    "sourceMap": false,
-    "module": "es2022",
-    "moduleResolution": "node",
+    "sourceMap": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "forceConsistentCasingInFileNames": true
   },
-  "exclude": ["node_modules", "**/*.test.ts"]
+  "exclude": [
+    "node_modules",
+    ".vscode",
+    ".aws-sam",
+    "__test__/**/*.test.ts",
+    "temp"
+  ]
 }

@@ -1,0 +1,48 @@
+import { APIGatewayTokenAuthorizerEvent, APIGatewayAuthorizerResult } from "aws-lambda";
+import jwt from "jsonwebtoken";
+import { authTokenPayload } from "../shared/types/auth-token-payload.types";
+
+const AUTH_SECRET = process.env.AUTH_SECRET;
+
+if (!AUTH_SECRET) {
+    throw new Error(`AUTH_SECRET is not passed in env`);
+}
+
+export const handler = async (event: APIGatewayTokenAuthorizerEvent): Promise<APIGatewayAuthorizerResult> => {
+    try {
+        console.log("Auth Token Verifier Triggered", JSON.stringify(event));
+
+        const token = event.authorizationToken.replace("Bearer ", "");
+        const decoded = jwt.verify(token, AUTH_SECRET) as authTokenPayload;
+        console.log(`${JSON.stringify(decoded)}`);
+
+        return {
+            principalId: "user",
+            policyDocument: {
+                Version: "2012-10-17",
+                Statement: [
+                    {
+                        Action: "execute-api:Invoke",
+                        Effect: "Allow",
+                        Resource: event.methodArn,
+                    },
+                ],
+            },
+            context: { ...decoded }
+        };
+    } catch (error) {
+        return {
+            principalId: "user",
+            policyDocument: {
+                Version: "2012-10-17",
+                Statement: [
+                    {
+                        Action: "execute-api:Invoke",
+                        Effect: "Deny",
+                        Resource: event.methodArn,
+                    },
+                ],
+            },
+        };
+    }
+}

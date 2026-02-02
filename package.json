@@ -1,8 +1,8 @@
 {
   "dependencies": {
-    "@aws-lambda-powertools/logger": "^2.30.0",
-    "@middy/core": "^6.4.5",
-    "@middy/http-router": "^6.4.5"
+    "jsonwebtoken": "^9.0.3",
+    "nanoid": "^5.1.6",
+    "zod": "^4.2.1"
   },
   "name": "event-management-platform",
   "version": "1.0.0",
@@ -12,13 +12,26 @@
     "test": "tests"
   },
   "devDependencies": {
-    "esbuild": "^0.27.2",
+    "@aws-sdk/client-dynamodb": "^3.956.0",
+    "@aws-sdk/client-eventbridge": "^3.956.0",
+    "@aws-sdk/client-s3": "^3.956.0",
+    "@aws-sdk/client-ses": "^3.956.0",
+    "@aws-sdk/lib-dynamodb": "^3.956.0",
+    "@aws-sdk/s3-presigned-post": "^3.956.0",
+    "@aws-sdk/s3-request-presigner": "^3.956.0",
+    "@types/aws-lambda": "^8.10.159",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/ms": "^2.1.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },
   "type": "module",
   "scripts": {
-    "build": "sam build && sam deploy"
+    "build": "sam validate --lint && sam build",
+    "deploy": "sam deploy --no-confirm-changeset",
+    "delete": "aws cloudformation delete-stack --stack-name event-management-platform",
+    "sync-watch": "sam sync --watch",
+    "sync-code": "sam sync --code"
   },
   "repository": {
     "type": "git",
