@@ -1,45 +1,38 @@
-# name: Deploy sam app
+name: Deploy sam app
 
-# on:
-#   push:
-#     branches:
-#       - main
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
 
-# jobs:
-#   deploy:
-#     runs-on: ubuntu-latest
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: secure-testing
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v3
 
-#     steps:
-#       - name: Checkout source
-#         uses: actions/checkout@v3
+      - name: Pre-check for unwanted changes
+        id: check
+        run: |
+          git fetch origin main
+          FIRST_COMMIT=$(git rev-list --max-parents=0 origin/main)
+          echo "First commit on main: $FIRST_COMMIT"
+          CHANGED=$(git diff --name-only $FIRST_COMMIT HEAD | grep -E '^\.github/' || true)
+          echo "Changed files: $CHANGED"
+          if [ -z "$CHANGED" ]; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
 
-#       - name: Set up Node
-#         uses: actions/setup-node@v3
-#         with:
-#           node-version: "22"
+      - name: Terminate if unwanted changes detected
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          echo "unwanted changes found in the repository — terminating job"
+          exit 1
 
-#       # - name: Install esbuild
-#       #   run: npm install -g esbuild
-
-#       - name: Install SAM CLI
-#         run: |
-#           pip install aws-sam-cli
-
-#       - name: Configure AWS Credentials
-#         uses: aws-actions/configure-aws-credentials@v4
-#         with:
-#           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-#           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-#           aws-region: ${{ secrets.AWS_REGION }}
-
-#     #   - name: Install dependencies
-#     #     run: npm install
-
-#     #   - name: Run Tests
-#     #     run: npm test
-
-#       - name: SAM build
-#         run: npm run build
-
-#       - name: sam deploy
-#         run: npm run deploy
